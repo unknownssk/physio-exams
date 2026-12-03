@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neurophysiology Exam — Sleep, Cortex, Speech &amp; Memory</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-btn {
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:not(:disabled):active {
+      transform: scale(0.996);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-950">
+
+  <!-- ==================== STICKY TOP EXAM HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-snug">
+              Neurophysiology Exam: Sleep to Memory
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400">
+              35 USMLE-Style Single-Best-Answer Questions • 9 Medium, 14 Hard &amp; 12 Very Hard Questions
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Progress Pills (Exam Mode) -->
+        <div id="headerStatsGroup" class="flex flex-wrap items-center justify-between lg:justify-end gap-2 pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-800 shrink-0">
+          <span id="questionPositionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300">
+            Question 1 of 35
+          </span>
+          <span id="submittedCountPill" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-700/60 text-xs font-semibold text-indigo-200">
+            0 / 35 Answered
+          </span>
+          <span id="runningScorePill" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-700/60 text-xs font-semibold text-emerald-300">
+            Score: 0 / 0
+          </span>
+        </div>
+      </div>
+
+      <!-- Continuous Progress Bar -->
+      <div id="headerProgressTrack" class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="headerProgressFill" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 2.8571%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+    <!-- Storage Error Banner (Shown if localStorage read/write fails) -->
+    <div id="storageErrorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-950 flex items-center gap-3 shadow-2xs animate-reveal">
+      <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <span id="storageErrorText" class="text-xs sm:text-sm font-semibold">
+        Warning: Unable to access browser storage. Your exam progress cannot be saved automatically.
+      </span>
+    </div>
+
+    <!-- Resume Progress Banner (Shown when saved progress is detected) -->
+    <div id="resumeBanner" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/95 px-4 py-3.5 text-indigo-950 flex flex-wrap items-center justify-between gap-3 shadow-2xs animate-reveal">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div id="resumeBannerText" class="text-xs sm:text-sm"></div>
+      </div>
+      <button
+        id="resumeJumpBtn"
+        type="button"
+        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+        Resume Where You Stopped
+      </button>
+    </div>
+
+    <!-- ==================== 1. SINGLE-QUESTION EXAM VIEW ==================== -->
+    <section id="examView" class="space-y-5">
+
+      <!-- Top Utility Toolbar: Question Grid Toggle, Shortcuts & Restart Exam -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="toggleNavigatorBtn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span id="toggleNavigatorLabel">Question Grid (1–35)</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            Keys:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">A–E</kbd> /
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">1–5</kbd> select •
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">Enter</kbd> submit/next
+          </span>
+
+          <button
+            id="viewResultsHeaderBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            View Results
+          </button>
+
+          <button
+            id="topResetBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator Grid -->
+      <div id="navigatorDrawer" class="hidden bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 id="navigatorDrawerTitle" class="text-sm font-bold text-slate-800">Jump to Question (1–35)</h2>
+          <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Unanswered
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> Selected
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Locked Correct
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Locked Wrong
+            </span>
+          </div>
+        </div>
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Top Metadata Bar -->
+        <div class="bg-slate-50/90 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cardNumberBadge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Question 1 of 35
+            </span>
+            <span id="cardDifficultyBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold">
+              Medium
+            </span>
+            <span id="cardTopicBadge" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+              Physiology of Sleep
+            </span>
+          </div>
+
+          <div id="cardLockStatusBadge" class="text-xs font-medium text-slate-500">
+            Select an option below
+          </div>
+        </div>
+
+        <!-- Question Stem & Interactive Options Body -->
+        <div class="p-5 sm:p-8">
+          <p id="questionStemText" class="text-base sm:text-[17px] text-slate-900 font-medium leading-relaxed mb-6"></p>
+
+          <!-- Options List (A–E) -->
+          <div id="optionsList" class="space-y-3" role="radiogroup" aria-labelledby="questionStemText"></div>
+
+          <!-- Pre-Submission Helper Prompt -->
+          <div id="selectionHintBar" class="mt-4 min-h-[22px] flex items-center justify-between text-xs">
+            <span id="selectionHintText" class="text-slate-500"></span>
+          </div>
+
+          <!-- Post-Submission Immediate Feedback & Explanation Panel -->
+          <div id="feedbackContainer" class="hidden mt-6 space-y-4 animate-reveal">
+            <!-- Correct / Incorrect Status Banner -->
+            <div id="feedbackBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="feedbackBannerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+                <div>
+                  <p id="feedbackBannerTitle" class="text-sm sm:text-base font-bold"></p>
+                  <p id="feedbackBannerSub" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+              </div>
+              <span id="feedbackPageBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-800 border border-slate-300/80 shrink-0 shadow-2xs">
+              </span>
+            </div>
+
+            <!-- Detailed Explanation Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">
+                  Correct Answer: <span id="explanationCorrectAnswer" class="text-emerald-700"></span>
+                </p>
+                <span id="explanationPagePill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold">
+                </span>
+              </div>
+              <p id="explanationBodyText" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bottom Navigation & Action Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-7 py-4 flex items-center justify-between gap-3">
+          <button
+            id="prevQuestionBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Submit Answer Button -->
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-2xs transition"
+            >
+              Submit Answer
+            </button>
+
+            <!-- Next Question Button -->
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-2xs transition"
+            >
+              Next Question →
+            </button>
+
+            <!-- Finish & View Score Button -->
+            <button
+              id="finishScoreBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs transition"
+            >
+              Finish &amp; View Score →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. FINAL SCORE DASHBOARD VIEW ==================== -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Top Score Banner Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-6 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-2.5">
+              Final Exam Score Report
+            </span>
+            <div class="flex items-baseline gap-3.5">
+              <h2 id="finalScoreHeadline" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                0 / 35
+              </h2>
+              <span id="finalPercentageBadge" class="px-3 py-1 rounded-full bg-white/10 text-teal-300 text-base sm:text-lg font-bold">
+                0%
+              </span>
+            </div>
+            <p id="finalPerformanceNote" class="text-sm text-slate-300 mt-2">
+              Performance breakdown across difficulty tiers and all Neurophysiology lessons.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              id="backToQuestionsBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            >
+              ← Return to Questions
+            </button>
+            <button
+              id="retakeExamBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition"
+            >
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Difficulty Breakdown & Response Summary -->
+        <div id="difficultyBreakdownGrid" class="p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200">
+        </div>
+
+        <!-- Lesson Breakdown Across All Modules -->
+        <div class="p-5 sm:p-7 bg-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3.5">Lesson Breakdown</h3>
+          <div id="topicBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Questions You Got Wrong Dedicated Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">
+            Questions You Got Wrong (<span id="wrongCountHeading">0</span>)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Every missed or unsubmitted item listed in numerical order with your choice, correct answer, and source page reference.
+          </p>
+        </div>
+      </div>
+
+      <div id="wrongReviewCards" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (No browser alert/confirm) ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-reveal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="customModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="customModalBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="customModalActions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT QUESTION BANK & APP CONTROLLER ==================== -->
+  <script>
+    const STORAGE_KEY = "sleep_memory_exam_v1";
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    const DIFFICULTY_STYLES = {
+      "Medium": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-900",
+        pctText: "text-xs font-bold text-sky-700",
+        barColor: "bg-sky-500"
+      },
+      "Hard": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900",
+        pctText: "text-xs font-bold text-amber-700",
+        barColor: "bg-amber-500"
+      },
+      "Very Hard": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-900",
+        pctText: "text-xs font-bold text-purple-700",
+        barColor: "bg-purple-600"
+      }
+    };
+
+    const LESSONS_ORDER = [
+      "Physiology of Sleep",
+      "Physiology of Sleep & EEG",
+      "Brain Waves & EEG",
+      "Brain Waves & EEG & Sleep",
+      "Seizures",
+      "Seizures & Motor Cortex",
+      "Motor Cortex",
+      "Motor & Sensory Cortex",
+      "Sensory Cortex",
+      "Sensory & Association Areas",
+      "Cortical Association Areas",
+      "Association Areas & Memory",
+      "Physiology of Speech",
+      "Physiology of Speech & Motor Cortex",
+      "Memory",
+      "Memory & Sleep",
+      "Memory & Association Areas",
+      "Amnesia & Memory"
+];
+
+    /**
+     * VERBATIM QUESTION BANK
+     */
+    const QUESTIONS = [
+      {
+            "id": 1,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Medium",
+            "page": "Page 119 (PDF p. 3)",
+            "stem": "In a neurophysiology experiment, a researcher performs a complete transverse cut through an animal's brain stem at the mid-pontine level. Postoperatively, continuous cortical recordings are obtained over several days. Which behavioral and electrical pattern will this animal most likely exhibit?",
+            "options": [
+                  "Prolonged episodes of deep slow-wave sleep with delta activity",
+                  "Frequent transitions between alpha rest and brief spindles",
+                  "Persistent wakefulness with an inability to enter sleep",
+                  "Continuous paradoxical sleep with absent skeletal muscle tone",
+                  "Alternating cycles of theta sleep and sudden awakenings"
+            ],
+            "correct": 2,
+            "explanation": "Sleep depends on active inhibition from sleep centers located below the mid-pons, such as the raphe nuclei. Cutting the brain stem at the mid-pontine level isolates the upper reticular activating system from this inhibition, producing a cortex that never sleeps."
+      },
+      {
+            "id": 2,
+            "lesson": "Physiology of Sleep & EEG",
+            "difficulty": "Hard",
+            "page": "Pages 118, 124 (PDF pp. 2, 8)",
+            "stem": "A 28-year-old man undergoes overnight polysomnography for recurrent vivid nightmares. During one 20-minute episode, his scalp leads display irregular, low-voltage, high-frequency waves resembling alert wakefulness, while chin electromyography shows near-total loss of tone. Which additional physiological change occurs simultaneously during this stage?",
+            "options": [
+                  "Brain metabolism rises while thermoregulation fails",
+                  "Blood pressure falls steadily while growth hormone peaks",
+                  "Heart rate becomes regular while body temperature drops",
+                  "Skeletal muscle tone increases while respiration slows down",
+                  "Basal metabolism falls while rapid eye movements cease"
+            ],
+            "correct": 0,
+            "explanation": "High-frequency beta waves combined with skeletal muscle atonia identify REM sleep. During REM sleep, brain metabolism rises by up to 20% and thermoregulation becomes impaired, whereas blood pressure, heart rate, and respiration become irregular."
+      },
+      {
+            "id": 3,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Very Hard",
+            "page": "Page 120 (PDF p. 4)",
+            "stem": "An investigator administers an experimental compound that selectively prevents the normal silencing of locus coeruleus and raphe nuclei neurons during sleep, while simultaneously infusing a drug that mimics acetylcholine into the upper brain stem. Based on the proposed mechanism of REM sleep, how do these opposing interventions interact?",
+            "options": [
+                  "Serotonin excess directly stimulates upper pontine cholinergic REM-on neurons",
+                  "Locus coeruleus firing triggers immediate skeletal atonia without eye movements",
+                  "Cholinergic stimulation overrides monoaminergic inhibition to lengthen slow-wave sleep",
+                  "Sustained raphe activity converts NREM delta waves into sleep spindles",
+                  "Persistent monoaminergic firing suppresses the cholinergic drive for REM sleep"
+            ],
+            "correct": 4,
+            "explanation": "Noradrenergic neurons of the locus coeruleus and serotonergic neurons of the raphe nuclei act as REM-off cells that normally inhibit cholinergic REM-on neurons. Because REM sleep requires these monoaminergic cells to become nearly silent first, keeping them active blocks the cholinergic REM mechanism."
+      },
+      {
+            "id": 4,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Medium",
+            "page": "Pages 117–118 (PDF pp. 1–2)",
+            "stem": "A pediatric sleep researcher compares polysomnograms from a healthy 2-week-old newborn and a healthy 5-year-old child. Both subjects fall asleep without difficulty during daytime monitoring. Which feature uniquely characterizes the newborn's sleep architecture compared with the 5-year-old's?",
+            "options": [
+                  "Entering sleep through slow-wave stages with prominent delta activity",
+                  "Initiating sleep directly via REM and spending half of sleep there",
+                  "Sleeping roughly 12 hours daily with adult proportions of REM sleep",
+                  "Exhibiting preserved skeletal muscle tone throughout all sleep stages",
+                  "Experiencing consolidated dreams accompanied by slow, regular respiration"
+            ],
+            "correct": 1,
+            "explanation": "Unlike older children and adults who enter sleep through NREM and spend about 25% of sleep in REM, newborns enter sleep directly through REM. In the first year of life, REM accounts for up to 50% of total sleep before falling to adult levels around age 3."
+      },
+      {
+            "id": 5,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Hard",
+            "page": "Pages 119–120 (PDF pp. 3–4)",
+            "stem": "A medical student stays awake all night studying while pacing around his room, noticing he feels alert while moving but rapidly falls asleep moments after lying down still. Which mechanism best explains how physical movement sustained his wakefulness and why sleep onset was abrupt once he stopped?",
+            "options": [
+                  "Muscle stretch receptors directly inhibit serotonin synthesis in the medullary raphe",
+                  "Walking accelerates clearance of muramyl peptide from the cerebrospinal fluid",
+                  "Physical activity blocks acetylcholine release from upper brain-stem reticular neurons",
+                  "Peripheral sensory feedback sustains reticular firing until fatigue",
+                  "Sustained motor cortex firing prevents thalamic delta oscillation during movement"
+            ],
+            "correct": 3,
+            "explanation": "The reticular activating nuclei excite both the cerebral cortex and the peripheral nervous system, which send positive-feedback signals back to sustain wakefulness. Physical activity maintains this peripheral feedback loop, and once the fatigued activating neurons lose that input, sleep centers rapidly take over."
+      },
+      {
+            "id": 6,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Very Hard",
+            "page": "Pages 118–119 (PDF pp. 2–3)",
+            "stem": "A 49-year-old man develops a small focal vascular lesion confined to the midline lower pons and medulla. Over the next week, he experiences severe insomnia alongside heightened sensitivity to painful stimuli in his limbs. Damage to which structure best accounts for both clinical findings?",
+            "options": [
+                  "Raphe nuclei, which promote sleep and inhibit spinal pain signals",
+                  "Nucleus of the tractus solitarius, which relays vagal visceral afferents",
+                  "Locus coeruleus, which suppresses cholinergic neurons during REM sleep",
+                  "Rostral hypothalamic suprachiasmal area, which inhibits midbrain reticular nuclei",
+                  "Diffuse thalamic nuclei, which generate spontaneous alpha wave oscillations"
+            ],
+            "correct": 0,
+            "explanation": "The raphe nuclei in the lower pons and medulla secrete serotonin to promote sleep, and lesions here release the midbrain reticular activating system to cause intense wakefulness. Descending fibers from the raphe nuclei also inhibit pain signals in the spinal cord, so their loss increases pain sensitivity."
+      },
+      {
+            "id": 7,
+            "lesson": "Physiology of Sleep",
+            "difficulty": "Hard",
+            "page": "Page 118 (PDF p. 2)",
+            "stem": "A 34-year-old woman reports that when her alarm rings in the middle of the night, she is extremely difficult to wake and feels heavy grogginess, yet she naturally wakes up alert on her own every morning without an alarm. How do arousal thresholds across sleep stages explain this contrast?",
+            "options": [
+                  "Deep NREM has the highest arousal threshold and triggers spontaneous waking",
+                  "Light NREM produces severe sleep inertia whereas deep NREM restores alertness",
+                  "REM has a higher arousal threshold than deep NREM yet favors spontaneous waking",
+                  "REM is easier to interrupt externally than light NREM during early morning hours",
+                  "Deep NREM causes vivid dreaming that abruptly terminates sleep before dawn"
+            ],
+            "correct": 2,
+            "explanation": "Waking from deep slow-wave (NREM) sleep is difficult and causes grogginess known as sleep inertia. Paradoxically, REM sleep is even harder to arouse from via external stimuli than deep NREM, yet spontaneous morning awakening typically occurs out of REM sleep."
+      },
+      {
+            "id": 8,
+            "lesson": "Brain Waves & EEG",
+            "difficulty": "Medium",
+            "page": "Pages 122–123 (PDF pp. 6–7)",
+            "stem": "During an EEG recording, a healthy 25-year-old woman sits quietly with her eyes closed, displaying rhythmic 10/sec waves of 50 µV over the occipital region. When she opens her eyes to read a sign, the tracing abruptly flattens into low-voltage waves faster than 14/sec. Why does wave amplitude drop despite increased cortical activity?",
+            "options": [
+                  "Reticular activating neurons hyperpolarize occipital pyramidal cells during visual input",
+                  "Thalamocortical feedback loops accelerate to double the baseline alpha voltage",
+                  "Inhibitory GABAergic interneurons silence parietal and frontal cortical columns",
+                  "Individual neurons fire with smaller action potentials during focused visual attention",
+                  "Asynchronous signals of opposite polarity cancel each other at the scalp"
+            ],
+            "correct": 4,
+            "explanation": "Scalp EEG amplitude reflects the number of neurons firing in synchrony rather than total brain activity. When eyes open and cortical processing becomes intense, neurons fire asynchronously and signals of opposite polarity cancel out, producing low-voltage beta waves."
+      },
+      {
+            "id": 9,
+            "lesson": "Brain Waves & EEG",
+            "difficulty": "Hard",
+            "page": "Pages 122, 124 (PDF pp. 6, 8)",
+            "stem": "In an animal experiment, all fiber tracts connecting the thalamus to the cerebral cortex are surgically severed while cortical blood supply remains intact. Which change in spontaneous scalp EEG rhythms will result from isolating the cortex from thalamic input?",
+            "options": [
+                  "Persistent high-voltage alpha waves restricted to the occipital cortex",
+                  "Continuous low-voltage beta activity driven by intrinsic cortical pacemakers",
+                  "Alternating sleep spindles and K complexes throughout waking hours",
+                  "Loss of alpha rhythms with preservation of intrinsic cortical delta waves",
+                  "Complete electrical silence across all scalp leads at every frequency"
+            ],
+            "correct": 3,
+            "explanation": "Alpha waves arise from spontaneous feedback oscillation in the diffuse thalamocortical system and require intact cortical connections with the thalamus. In contrast, delta waves are generated by a synchronizing mechanism within the cortex itself and persist independently of the thalamus."
+      },
+      {
+            "id": 10,
+            "lesson": "Brain Waves & EEG",
+            "difficulty": "Medium",
+            "page": "Pages 122, 124 (PDF pp. 6, 8)",
+            "stem": "A 42-year-old man undergoes EEG testing while experiencing acute frustration and disappointment during a stressful cognitive task. His tracing shows 5/sec waves localized mainly over the parietal and temporal regions. Which additional condition characteristically produces this same EEG waveform?",
+            "options": [
+                  "Quiet wakefulness with eyes closed in healthy adults",
+                  "Normal awake resting state in healthy young children",
+                  "Deepest stage of slow-wave sleep in elderly individuals",
+                  "Alert problem-solving with eyes open in young adults",
+                  "Surgical general anesthesia induced by volatile agents"
+            ],
+            "correct": 1,
+            "explanation": "Waves at 4 to 7 cycles/sec over the parietal and temporal areas are theta waves. Theta waves occur normally in children, as well as during emotional stress (frustration or disappointment), psychomotor states, and degenerative brain disorders in adults."
+      },
+      {
+            "id": 11,
+            "lesson": "Brain Waves & EEG & Sleep",
+            "difficulty": "Very Hard",
+            "page": "Page 124 (PDF p. 8)",
+            "stem": "During overnight sleep monitoring, a 30-year-old woman transitions from relaxed wakefulness with closed eyes into her first period of light sleep, followed 40 minutes later by her deepest sleep stage. Which sequence accurately tracks the dominant electrical patterns recorded from her scalp across these three consecutive states?",
+            "options": [
+                  "High-frequency beta waves, followed by theta waves, followed by sleep spindles",
+                  "Rhythmic alpha waves, then low voltage with spindles, then delta waves",
+                  "Low-voltage beta waves, followed by K complexes, followed by synchronized alpha waves",
+                  "Rhythmic theta waves, followed by high-voltage delta waves, followed by beta waves",
+                  "Asynchronous beta waves, followed by alpha waves, followed by spike-and-dome waves"
+            ],
+            "correct": 1,
+            "explanation": "Relaxed wakefulness with closed eyes generates alpha waves, which give way in light sleep to a low-voltage background interrupted by brief alpha bursts called sleep spindles. As sleep deepens into Stage 4 slow-wave sleep, cortical delta waves at 1 to 3 waves/sec dominate."
+      },
+      {
+            "id": 12,
+            "lesson": "Seizures",
+            "difficulty": "Hard",
+            "page": "Page 125 (PDF p. 9)",
+            "stem": "An 8-year-old boy is brought to the clinic because his teacher noticed brief episodes lasting 10 to 15 seconds in which he abruptly stops speaking, stares blankly, and blinks repeatedly before resuming his sentence unaware of any interruption. Which mechanism and EEG finding underlie these episodes?",
+            "options": [
+                  "Unilateral temporal lobe discharge producing rectangular 2 to 4/sec waves",
+                  "Simultaneous cortical hyperexcitation producing continuous high-frequency beta bursts",
+                  "Spreading motor cortex excitation producing progressive contralateral muscle jerks",
+                  "Brainstem reticular fatigue producing high-amplitude synchronized delta rhythms",
+                  "Thalamocortical and thalamic reticular oscillation producing spike-and-dome waves"
+            ],
+            "correct": 4,
+            "explanation": "Brief staring and blinking spells lasting 3 to 30 seconds in a child describe absence (petit mal) seizures. They result from oscillation between inhibitory GABAergic thalamic reticular neurons and excitatory thalamocortical neurons, generating a spike-and-dome EEG pattern."
+      },
+      {
+            "id": 13,
+            "lesson": "Seizures & Motor Cortex",
+            "difficulty": "Very Hard",
+            "page": "Pages 125, 127 (PDF pp. 9, 11)",
+            "stem": "A 54-year-old man experiences episodes of involuntary rhythmic twitching that consistently begin in the right corner of his mouth, spread within seconds to his right thumb and hand, and finally involve his right leg without loss of consciousness. Where does this abnormal electrical discharge originate and in which direction does it spread?",
+            "options": [
+                  "Inferior left precentral gyrus, spreading superiorly toward the medial surface",
+                  "Superior left postcentral gyrus, spreading inferiorly toward the lateral fissure",
+                  "Medial right supplementary motor area, spreading anteriorly toward the frontal pole",
+                  "Anterior right premotor cortex, spreading posteriorly across the central sulcus",
+                  "Bilateral thalamic reticular nuclei, spreading simultaneously to both hemispheres"
+            ],
+            "correct": 0,
+            "explanation": "Contralateral twitching starting at the mouth and progressing to the hand and leg is a Jacksonian march caused by a focal seizure spreading across the opposite primary motor cortex (area 4). Because the body map in the precentral gyrus is inverted with the face lowest and leg highest, a mouth-to-leg spread moves inferiorly to superiorly on the left side."
+      },
+      {
+            "id": 14,
+            "lesson": "Motor Cortex",
+            "difficulty": "Hard",
+            "page": "Pages 127–128 (PDF pp. 11–12)",
+            "stem": "A 61-year-old man recovers from a small cortical stroke with severe contralateral weakness rather than complete paralysis, loss of natural arm swinging while walking, increased muscle tone with brisk deep tendon reflexes, and an involuntary grasping response when his palm is stroked. Which cortical region was most likely damaged?",
+            "options": [
+                  "Primary motor cortex (area 4) in the precentral gyrus",
+                  "Primary somatosensory cortex (areas 3, 1, 2) in the postcentral gyrus",
+                  "Premotor cortex (area 6) anterior to the precentral gyrus",
+                  "Frontal eye field (area 8) in the posterior frontal lobe",
+                  "Somatic sensory association cortex (areas 5, 7) in the parietal lobe"
+            ],
+            "correct": 2,
+            "explanation": "Unlike primary motor area 4 lesions (which cause flaccid hypotonia and hyporeflexia), damage to premotor area 6 causes paresis, loss of subconscious associated movements (such as arm swinging), increased muscle tone, exaggerated stretch reflexes, and reappearance of the grasp reflex."
+      },
+      {
+            "id": 15,
+            "lesson": "Motor Cortex",
+            "difficulty": "Medium",
+            "page": "Page 129 (PDF p. 13)",
+            "stem": "A 58-year-old woman suffers an ischemic stroke affecting a small region in the posterior part of her right frontal lobe just anterior to the premotor cortex. On examination, she cannot voluntarily turn both eyes together toward the left side and has impaired near-vision accommodation. Which cortical area is affected?",
+            "options": [
+                  "Supplementary motor area on the medial frontal surface",
+                  "Primary motor area 4 containing large Betz pyramidal cells",
+                  "Prefrontal association cortex controlling complex social behavior",
+                  "Frontal eye field area 8 forming the cortico-nuclear tract",
+                  "Broca's motor speech area 44 in the inferior frontal gyrus"
+            ],
+            "correct": 3,
+            "explanation": "Frontal eye field area 8 lies in the frontal lobe anterior to the premotor cortex and is the origin of the cortico-nuclear tract. It controls conjugate deviation of both eyes to the opposite side as well as accommodation to near vision."
+      },
+      {
+            "id": 16,
+            "lesson": "Motor Cortex",
+            "difficulty": "Very Hard",
+            "page": "Page 128 (PDF p. 12)",
+            "stem": "A 66-year-old right-handed man has normal muscle strength, sensation, and coordination in his right hand when squeezing an examiner's fingers or picking up a cup. However, when asked to demonstrate how to button a shirt or use a key, his hand movements become clumsy and disorganized. Which specific deficit and cortical site explain this presentation?",
+            "options": [
+                  "Motor agraphia from damage to Exner's area 45",
+                  "Astereognosis from damage to parietal association areas 5 and 7",
+                  "Flaccid paralysis from loss of Betz cells in area 4",
+                  "Tactile learning loss from damage to somatic area 40",
+                  "Motor apraxia from damage to the premotor hand skill area"
+            ],
+            "correct": 4,
+            "explanation": "The hand skill area within premotor area 6 stores memory for voluntary skilled movements of the hand. Damage to this subregion produces motor apraxia—loss of the ability to perform educated skilled movements despite intact strength and absence of paralysis."
+      },
+      {
+            "id": 17,
+            "lesson": "Motor Cortex",
+            "difficulty": "Medium",
+            "page": "Pages 127, 129 (PDF pp. 11, 13)",
+            "stem": "During awake brain mapping, a neurosurgeon stimulates the inferior lateral portion of the left precentral gyrus just above the lateral fissure. Which anatomical principle governs the cortical motor map in this primary motor region?",
+            "options": [
+                  "Cortical representation size corresponds directly to total skeletal muscle mass",
+                  "The body map is inverted overall while the face retains normal orientation",
+                  "Axial trunk and sphincter muscles receive strictly unilateral cortical control",
+                  "Individual isolated muscles rather than coordinated movements are represented",
+                  "The body is mapped horizontally with the head positioned anteriorly"
+            ],
+            "correct": 1,
+            "explanation": "In primary motor area 4, the body is represented upside down (legs at the top, head at the bottom), except that the face itself is in normal orientation with the chin below the eye. Representation size depends on movement skill rather than muscle size, and eye, trunk, and sphincter muscles are represented bilaterally."
+      },
+      {
+            "id": 18,
+            "lesson": "Motor & Sensory Cortex",
+            "difficulty": "Hard",
+            "page": "Pages 127, 130 (PDF pp. 11, 14)",
+            "stem": "A neuroanatomist traces incoming thalamocortical axons carrying specific motor relay signals from the ventral lateral nucleus (VLN) as well as inputs from the premotor cortex into primary motor area 4. Which cortical layers receive these afferent signals, and which layers send the resulting pyramidal output downward?",
+            "options": [
+                  "Layers III and IV receive the inputs; layers V and VI give rise to efferents",
+                  "Layers I and II receive the inputs; layers III and IV give rise to efferents",
+                  "Layers V and VI receive the inputs; layers I and II give rise to efferents",
+                  "Layer IV receives all thalamic inputs; layer III sends pyramidal tract axons",
+                  "Layers II and III receive sensory inputs; layers IV and V send efferent axons"
+            ],
+            "correct": 0,
+            "explanation": "In primary motor area 4, layers III and IV receive specific afferent impulses from premotor area 6, sensory cortex, thalamic nuclei (PVN and VLN), and the opposite motor area. Layers V and VI contain the output neurons that give rise to descending efferent fibers."
+      },
+      {
+            "id": 19,
+            "lesson": "Sensory Cortex",
+            "difficulty": "Very Hard",
+            "page": "Page 130 (PDF p. 14)",
+            "stem": "Six months after a stroke confined to the right postcentral gyrus, a 63-year-old woman is re-examined. Although she initially had complete sensory loss on the left side of her body, she can now feel painful pinpricks and gross temperature changes on her left arm, though she cannot pinpoint their exact location or detect finger position. Why did pain sensation recover while joint position sense remained permanently absent?",
+            "options": [
+                  "Protopathic pain pathways project bilaterally to both postcentral gyri",
+                  "Somatic sensory area II fully replaces fine proprioceptive discrimination",
+                  "Spinothalamic fibers regenerate faster than dorsal column sensory axons",
+                  "Crude pain is perceived in the thalamus, whereas position requires S I",
+                  "Parietal association areas 5 and 7 assume conscious awareness of pinpricks"
+            ],
+            "correct": 3,
+            "explanation": "A lesion of somatic sensory area I (areas 3, 1, 2) permanently abolishes contralateral fine touch, vibration, proprioception, and precise localization. However, crude (protopathic) pain and temperature awareness eventually returns because their basic perception occurs at the level of the thalamus rather than the cortex."
+      },
+      {
+            "id": 20,
+            "lesson": "Sensory Cortex",
+            "difficulty": "Hard",
+            "page": "Pages 130–131 (PDF pp. 14–15)",
+            "stem": "A 47-year-old man has a focal lesion in the upper wall of the left lateral fissure behind the inferior end of the postcentral gyrus. Neurological testing shows intact basic touch and proprioception in his right hand, but he fails tasks requiring him to learn new discriminations based on object texture. Which cortical area is injured?",
+            "options": [
+                  "Primary somatosensory area I (areas 3, 1, 2)",
+                  "Primary visual sensory cortex (area 17)",
+                  "Somatic sensory area II (area 40)",
+                  "Primary auditory sensory cortex (areas 41, 42)",
+                  "Somatic sensory association area (areas 5, 7)"
+            ],
+            "correct": 2,
+            "explanation": "Somatic sensory area II (area 40) lies in the upper wall of the lateral fissure and receives input from S I, visual, and auditory cortices. Damage to area 40 impairs learning based on tactile discrimination without disrupting basic sensory perception in S I."
+      },
+      {
+            "id": 21,
+            "lesson": "Sensory & Association Areas",
+            "difficulty": "Very Hard",
+            "page": "Pages 131–132 (PDF pp. 15–16)",
+            "stem": "A 70-year-old man with a right parietal lobe infarction ignores the left half of his body when dressing or shaving, fails to identify familiar objects placed in his left hand with his eyes closed, and cannot judge spatial coordinates of objects around him. Which two cortical regions are most likely involved?",
+            "options": [
+                  "Somatic association area (5, 7) and angular gyrus (39)",
+                  "Primary motor area (4) and supplementary motor area",
+                  "Somatic sensory area I (3, 1, 2) and Broca's area (44)",
+                  "Auditory association area (22) and prefrontal association cortex",
+                  "Visual sensory area (17) and somatic sensory area II (40)"
+            ],
+            "correct": 0,
+            "explanation": "Both the somatic sensory association cortex (areas 5, 7) and the angular gyrus (area 39) cause amorphosynthesis (forgetting the opposite side of the body) when damaged. In addition, areas 5 and 7 serve as the center of stereognosis, while area 39 analyzes spatial coordinates of the body and its surroundings."
+      },
+      {
+            "id": 22,
+            "lesson": "Cortical Association Areas",
+            "difficulty": "Medium",
+            "page": "Pages 132, 137 (PDF pp. 16, 21)",
+            "stem": "A 45-year-old executive undergoes resection of a tumor in the anterior pole of both frontal lobes. Postoperatively, his motor strength, speech articulation, and long-term childhood memories remain intact, but he makes impulsive, socially inappropriate remarks and struggles to weigh consequences before acting. Damage to which region explains these deficits?",
+            "options": [
+                  "Parieto-occipito-temporal association cortex",
+                  "Somatic sensory association cortex",
+                  "Limbic temporal association cortex",
+                  "Prefrontal association cortex",
+                  "Visual psychic association cortex"
+            ],
+            "correct": 3,
+            "explanation": "The prefrontal association area in the anterior frontal lobe governs social responsiveness, planning of complex voluntary movements, and working memory. Loss of this region impairs the ability to hold information in mind and weigh the consequences of actions before performing them."
+      },
+      {
+            "id": 23,
+            "lesson": "Association Areas & Memory",
+            "difficulty": "Hard",
+            "page": "Pages 132, 136 (PDF pp. 16, 20)",
+            "stem": "A 39-year-old patient with bilateral damage to the temporal limbic association and basal limbic regions displays blunted emotional reactions, lacks motivation, and fails to retain new experiences even when they involve painful or rewarding events. How do these regions normally contribute to memory formation?",
+            "options": [
+                  "They store permanent motor programs for skilled hand movements",
+                  "They weigh emotional consequences to select traces for storage",
+                  "They generate reverberating cortical circuits for telephone digit recall",
+                  "They synthesize nerve growth factors to prune unused dendritic spines",
+                  "They relay auditory speech signals directly to Broca's area"
+            ],
+            "correct": 1,
+            "explanation": "The limbic temporal association area regulates behavior, emotion, and motivation, while basal limbic reward and punishment centers subconsciously screen sensory input. They discard over 99% of trivial stimuli via habituation and reinforce the less than 1% carrying pain or pleasure."
+      },
+      {
+            "id": 24,
+            "lesson": "Physiology of Speech",
+            "difficulty": "Very Hard",
+            "page": "Pages 133–134 (PDF pp. 17–18)",
+            "stem": "A 32-year-old teacher reads a written question on a chalkboard and immediately writes the correct answer on paper. Which sequence accurately traces the cortical pathway from visual perception of the written words to activation of the motor speech center for writing?",
+            "options": [
+                  "Area 17 to area 22 to angular gyrus to Broca's area 44 to area 4",
+                  "Area 18 to area 17 to Wernicke's area 37 to Exner's area 45 to area 4",
+                  "Area 17 to angular gyrus to area 19 to Broca's area 44 to area 4",
+                  "Areas 41, 42 to area 18 to Wernicke's area 37 to area 45 to area 4",
+                  "Area 17 to area 18 to angular gyrus to Wernicke's area 37 to area 45"
+            ],
+            "correct": 4,
+            "explanation": "Written words are perceived in visual sensory area 17, understood in visual association area 18, and relayed through the angular gyrus to Wernicke's area 37 for full comprehension. Wernicke's area then activates Exner's writing center (area 45), which projects to primary motor area 4."
+      },
+      {
+            "id": 25,
+            "lesson": "Physiology of Speech",
+            "difficulty": "Hard",
+            "page": "Pages 134–135 (PDF pp. 18–19)",
+            "stem": "A 64-year-old man experiences a left temporal lobe stroke. Audiometry confirms normal hearing thresholds, and he can read newspaper articles accurately, but when spoken to he looks confused as if hearing a foreign language and replies with fluent, meaningless jargon. Which cortical area is damaged?",
+            "options": [
+                  "Primary auditory sensory cortex (areas 41 and 42)",
+                  "Visual association cortex (areas 18 and 19)",
+                  "Auditory association cortex (area 22)",
+                  "Broca's motor speech center (area 44)",
+                  "Exner's writing center (area 45)"
+            ],
+            "correct": 2,
+            "explanation": "Damage to auditory association area 22 in the dominant hemisphere produces auditory aphasia (word deafness). Because primary auditory areas 41 and 42 remain intact, the patient hears spoken sounds normally but cannot understand them, resulting in fluent jargon speech."
+      },
+      {
+            "id": 26,
+            "lesson": "Physiology of Speech & Motor Cortex",
+            "difficulty": "Hard",
+            "page": "Pages 128, 135 (PDF pp. 12, 19)",
+            "stem": "A 59-year-old accountant suffers a small dominant-hemisphere frontal stroke. He speaks fluently, comprehends both spoken and written instructions, and uses his right hand normally to eat with a spoon, yet he is completely unable to write down words or draw simple shapes. Where is the lesion located?",
+            "options": [
+                  "Angular gyrus (area 39) in the parietal lobe",
+                  "Broca's area (area 44) in the premotor cortex",
+                  "Exner's area (area 45) in the premotor cortex",
+                  "Primary somatosensory cortex (areas 3, 1, 2)",
+                  "Visual association cortex (areas 18 and 19)"
+            ],
+            "correct": 2,
+            "explanation": "Exner's area (area 45) lies in the hand region of premotor area 6 and stores motor programs for writing and drawing. Selective damage causes motor agraphia, where comprehension and non-writing hand movements remain intact but written expression is lost."
+      },
+      {
+            "id": 27,
+            "lesson": "Physiology of Speech",
+            "difficulty": "Medium",
+            "page": "Page 135 (PDF p. 19)",
+            "stem": "A 68-year-old man with a progressive neurological disorder demonstrates intact language comprehension, word selection, and writing ability, but his spoken words are broken into irregular, explosive syllables described as staccato speech. Which structure is most likely affected?",
+            "options": [
+                  "Cerebellum, causing ataxic dysarthria",
+                  "Lower motor neurons, causing flaccid dysarthria",
+                  "Upper motor neurons, causing spastic dysarthria",
+                  "Arcuate fasciculus, causing conductive aphasia",
+                  "Basal ganglia, causing slow monotonous dysarthria"
+            ],
+            "correct": 0,
+            "explanation": "Dysarthria is an articulation disorder in which central speech mechanisms remain normal. Cerebellar disease disrupts coordination of speech muscles and produces ataxic dysarthria characterized by staccato speech."
+      },
+      {
+            "id": 28,
+            "lesson": "Memory",
+            "difficulty": "Very Hard",
+            "page": "Pages 138–139 (PDF pp. 22–23)",
+            "stem": "In an experiment using the sea snail Aplysia, a researcher pairs a tactile sensory stimulus with a noxious stimulus to the tail, then applies a drug that blocks potassium channel phosphorylation inside the sensory terminal. How does this drug alter the cellular cascade of intermediate-term sensitization?",
+            "options": [
+                  "Serotonin fails to bind receptors on the sensory presynaptic terminal",
+                  "Adenylyl cyclase is unable to synthesize cAMP inside the sensory neuron",
+                  "Voltage-gated calcium channels close progressively with each repeated stimulus",
+                  "Retrograde nerve growth factors fail to induce new dendritic spine formation",
+                  "Potassium efflux persists, preventing prolongation of the action potential"
+            ],
+            "correct": 4,
+            "explanation": "During sensitization in Aplysia, serotonin-induced cAMP activates a protein kinase that phosphorylates and blocks potassium channels, preventing potassium efflux and prolonging the action potential. Blocking this phosphorylation allows normal potassium efflux, preventing prolonged calcium entry and enhanced transmitter release."
+      },
+      {
+            "id": 29,
+            "lesson": "Memory",
+            "difficulty": "Medium",
+            "page": "Page 138 (PDF p. 22)",
+            "stem": "When a benign tactile stimulus is repeatedly applied to an Aplysia sensory neuron without any accompanying noxious input, postsynaptic responses progressively dwindle until transmission nearly ceases. Which direct presynaptic alteration accounts for this decline?",
+            "options": [
+                  "Depletion of serotonin stores inside the adjacent facilitator terminal",
+                  "Increased potassium conductance shortening the sensory action potential",
+                  "Elimination of postsynaptic dendritic spines over several minutes",
+                  "Progressive closure of calcium channels reducing transmitter output",
+                  "Decreased protein synthesis halting vesicle formation in the soma"
+            ],
+            "correct": 3,
+            "explanation": "Repeated stimulation of a sensory pathway without reward or punishment produces habituation. At the cellular level, habituation results from progressive closure of calcium channels in the sensory terminal, reducing calcium entry and neurotransmitter release."
+      },
+      {
+            "id": 30,
+            "lesson": "Memory",
+            "difficulty": "Hard",
+            "page": "Page 139 (PDF p. 23)",
+            "stem": "An investigator injects an inhibitor of mRNA and protein synthesis into an animal's cerebral cortex immediately after training on a complex task. Testing 15 minutes later shows intact recall, whereas testing 48 hours later reveals complete amnesia for the task. Which process was selectively prevented by the inhibitor?",
+            "options": [
+                  "Reverberating neuronal activity maintaining immediate working memory",
+                  "Permanent synaptic structural remodeling required for long-term memory",
+                  "Temporary cAMP-mediated closure of presynaptic potassium channels",
+                  "Subconscious filtering of sensory input by basal limbic centers",
+                  "Progressive inactivation of presynaptic voltage-gated calcium channels"
+            ],
+            "correct": 1,
+            "explanation": "Short-term and intermediate memories rely on electrical reverberation or temporary chemical changes, so they survive protein synthesis blockade for minutes to hours. Long-term memory lasting days to a lifetime requires mRNA and protein synthesis to build new vesicle release sites, presynaptic terminals, and remodeled dendritic spines."
+      },
+      {
+            "id": 31,
+            "lesson": "Memory",
+            "difficulty": "Very Hard",
+            "page": "Page 139 (PDF p. 23)",
+            "stem": "A 22-year-old soccer player suffers a brief head collision causing a 2-minute concussion immediately after memorizing a new play diagram. After regaining full consciousness, he remembers plays learned the previous week but has zero recall of the diagram studied 3 minutes before the impact. Which mechanism explains this selective memory gap?",
+            "options": [
+                  "Concussion permanently destroys cortical dendritic spines formed weeks earlier",
+                  "Damage to the dorsal medial thalamus blocks retrieval of remote memories",
+                  "Loss of prefrontal working memory prevents recall of childhood motor skills",
+                  "Retrograde degeneration eliminates poorly connected cortical neurons within minutes",
+                  "Temporary brain disruption prevented consolidation of recent short-term traces"
+            ],
+            "correct": 4,
+            "explanation": "Minimal consolidation of short-term memory into long-term memory takes 5 to 10 minutes, and strong consolidation requires 1 hour or more. Anything that temporarily blocks brain function shortly after an experience—such as a concussion, convulsion, or deep anesthesia—prevents consolidation before the trace is stabilized."
+      },
+      {
+            "id": 32,
+            "lesson": "Memory & Sleep",
+            "difficulty": "Hard",
+            "page": "Pages 120–121, 139 (PDF pp. 4–5, 23)",
+            "stem": "During normal nocturnal sleep, cortical networks undergo two complementary synaptic processes that optimize daytime cognitive performance. Alongside strengthening relevant memory traces, which additional synaptic function occurs during sleep to prevent cortical overload?",
+            "options": [
+                  "Unselective elimination of all declarative traces formed during the preceding day",
+                  "Conversion of all hippocampal short-term memories into permanent motor skills",
+                  "Targeted erasure of synapses to discard unimportant sensory information",
+                  "Continuous reverberation of every waking sensory signal in prefrontal circuits",
+                  "Arrest of retrograde nerve growth factor release across cortical association areas"
+            ],
+            "correct": 2,
+            "explanation": "Two key physiological functions of sleep are facilitating learning and memory and performing targeted erasure of synapses to forget unimportant information. Removing trivial synaptic connections prevents saturation of cortical storage capacity."
+      },
+      {
+            "id": 33,
+            "lesson": "Memory & Association Areas",
+            "difficulty": "Very Hard",
+            "page": "Pages 132, 137 (PDF pp. 16, 21)",
+            "stem": "In a primate neurophysiology study, microelectrodes record from two adjacent subregions within the prefrontal association cortex while a monkey solves a multi-step spatial puzzle. Neurons in one segment fire persistently only while tracking object shape, whereas neurons in the neighboring segment fire only while holding planned movement direction until each step finishes. What property of working memory does this demonstrate?",
+            "options": [
+                  "Permanent structural storage of declarative facts within distinct prefrontal columns",
+                  "Segregated temporary buffers that terminate once each step is resolved",
+                  "Hippocampal rehearsal converting motor plans into lifelong procedural habits",
+                  "Limbic reward centers discarding over 99% of ongoing reasoning steps",
+                  "Thalamocortical alpha oscillations synchronizing visual and motor cortices"
+            ],
+            "correct": 1,
+            "explanation": "Prefrontal association areas support working memory by holding multiple pieces of temporary information simultaneously and terminating each trace once that stage of a problem is resolved. Different prefrontal segments are specialized to store distinct categories of temporary memory, such as shape and form versus movement."
+      },
+      {
+            "id": 34,
+            "lesson": "Amnesia & Memory",
+            "difficulty": "Hard",
+            "page": "Page 140 (PDF p. 24)",
+            "stem": "A 52-year-old man undergoes bilateral surgical resection of the medial temporal lobes for intractable epilepsy. Postoperatively, he can repeat a 7-digit phone number immediately after hearing it and vividly recalls his childhood, but two minutes after a doctor leaves the room he has no memory of ever meeting her. Which structure's loss explains this deficit?",
+            "options": [
+                  "Prefrontal association cortex, which maintains immediate working memory",
+                  "Primary motor cortex, which stores procedural skill memory traces",
+                  "Raphe nuclei, which secrete serotonin to trigger synaptic sensitization",
+                  "Hippocampus, which drives rehearsal to convert short-term memory",
+                  "Somatic sensory association cortex, which integrates declarative surroundings"
+            ],
+            "correct": 3,
+            "explanation": "Bilateral lesions of the hippocampus (the most medial part of the temporal lobe cortex) produce severe anterograde amnesia. Because the hippocampus provides the drive for rehearsal that consolidates short-term memory into long-term declarative memory, patients retain immediate recall for a minute or two and older memories, but cannot form new lasting memories."
+      },
+      {
+            "id": 35,
+            "lesson": "Amnesia & Memory",
+            "difficulty": "Very Hard",
+            "page": "Page 140 (PDF p. 24)",
+            "stem": "A 60-year-old man develops a discrete vascular lesion restricted to specific nuclei of the thalamus without cortical or hippocampal damage. Neurological evaluation reveals that he can learn and retain new daily experiences reasonably well, yet he cannot retrieve autobiographical events that occurred several years before his stroke. Which role of the thalamus explains this isolated deficit?",
+            "options": [
+                  "Searching and reading out previously stored long-term memories",
+                  "Generating reverberating circuits for immediate digit repetition",
+                  "Initiating protein synthesis in cortical dendritic spines",
+                  "Driving repetitive rehearsal to consolidate new declarative traces",
+                  "Filtering out trivial sensory stimuli via presynaptic calcium closure"
+            ],
+            "correct": 0,
+            "explanation": "While the dorsal medial thalamus works with the hippocampus to select thoughts for storage, the thalamus also helps search and read out already stored memories. Selective damage to certain thalamic areas alone can therefore produce retrograde amnesia—loss of access to memories formed before the damage."
+      }
+];
+
+    /**
+     * Application State (Persisted to localStorage)
+     */
+    const state = {
+      currentIndex: 0,
+      selected: {},      // { [questionId]: 0 | 1 | 2 | 3 | 4 }
+      submitted: {},     // { [questionId]: true }
+      score: 0,
+      isNavigatorOpen: false,
+      isFinalView: false
+    };
+
+    let resumeSnapshot = null;
+
+    /**
+     * DOM Element References
+     */
+    const els = {
+      headerSubtitle: document.getElementById("headerSubtitle"),
+      headerStatsGroup: document.getElementById("headerStatsGroup"),
+      questionPositionPill: document.getElementById("questionPositionPill"),
+      submittedCountPill: document.getElementById("submittedCountPill"),
+      runningScorePill: document.getElementById("runningScorePill"),
+      headerProgressTrack: document.getElementById("headerProgressTrack"),
+      headerProgressFill: document.getElementById("headerProgressFill"),
+
+      storageErrorBanner: document.getElementById("storageErrorBanner"),
+      storageErrorText: document.getElementById("storageErrorText"),
+      resumeBanner: document.getElementById("resumeBanner"),
+      resumeBannerText: document.getElementById("resumeBannerText"),
+      resumeJumpBtn: document.getElementById("resumeJumpBtn"),
+
+      examView: document.getElementById("examView"),
+      toggleNavigatorBtn: document.getElementById("toggleNavigatorBtn"),
+      toggleNavigatorLabel: document.getElementById("toggleNavigatorLabel"),
+      viewResultsHeaderBtn: document.getElementById("viewResultsHeaderBtn"),
+      topResetBtn: document.getElementById("topResetBtn"),
+      navigatorDrawer: document.getElementById("navigatorDrawer"),
+      navigatorDrawerTitle: document.getElementById("navigatorDrawerTitle"),
+      navigatorGrid: document.getElementById("navigatorGrid"),
+
+      cardNumberBadge: document.getElementById("cardNumberBadge"),
+      cardDifficultyBadge: document.getElementById("cardDifficultyBadge"),
+      cardTopicBadge: document.getElementById("cardTopicBadge"),
+      cardLockStatusBadge: document.getElementById("cardLockStatusBadge"),
+      questionStemText: document.getElementById("questionStemText"),
+      optionsList: document.getElementById("optionsList"),
+      selectionHintText: document.getElementById("selectionHintText"),
+
+      feedbackContainer: document.getElementById("feedbackContainer"),
+      feedbackBanner: document.getElementById("feedbackBanner"),
+      feedbackBannerIcon: document.getElementById("feedbackBannerIcon"),
+      feedbackBannerTitle: document.getElementById("feedbackBannerTitle"),
+      feedbackBannerSub: document.getElementById("feedbackBannerSub"),
+      feedbackPageBadge: document.getElementById("feedbackPageBadge"),
+      explanationCorrectAnswer: document.getElementById("explanationCorrectAnswer"),
+      explanationPagePill: document.getElementById("explanationPagePill"),
+      explanationBodyText: document.getElementById("explanationBodyText"),
+
+      prevQuestionBtn: document.getElementById("prevQuestionBtn"),
+      submitAnswerBtn: document.getElementById("submitAnswerBtn"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      finishScoreBtn: document.getElementById("finishScoreBtn"),
+
+      resultsView: document.getElementById("resultsView"),
+      finalScoreHeadline: document.getElementById("finalScoreHeadline"),
+      finalPercentageBadge: document.getElementById("finalPercentageBadge"),
+      finalPerformanceNote: document.getElementById("finalPerformanceNote"),
+      difficultyBreakdownGrid: document.getElementById("difficultyBreakdownGrid"),
+      topicBreakdownGrid: document.getElementById("topicBreakdownGrid"),
+      wrongCountHeading: document.getElementById("wrongCountHeading"),
+      wrongReviewCards: document.getElementById("wrongReviewCards"),
+      backToQuestionsBtn: document.getElementById("backToQuestionsBtn"),
+      retakeExamBtn: document.getElementById("retakeExamBtn"),
+
+      customModal: document.getElementById("customModal"),
+      customModalTitle: document.getElementById("customModalTitle"),
+      customModalBody: document.getElementById("customModalBody"),
+      customModalActions: document.getElementById("customModalActions")
+    };
+
+    function showStorageError(msg) {
+      els.storageErrorText.textContent = msg;
+      els.storageErrorBanner.classList.remove("hidden");
+    }
+
+    function recomputeScore() {
+      let total = 0;
+      QUESTIONS.forEach((q) => {
+        if (state.submitted[q.id] && state.selected[q.id] === q.correct) {
+          total++;
+        }
+      });
+      state.score = total;
+      return total;
+    }
+
+    function getDifficultySummaryText() {
+      const order = ["Medium", "Hard", "Very Hard"];
+      const counts = {};
+      QUESTIONS.forEach((q) => {
+        counts[q.difficulty] = (counts[q.difficulty] || 0) + 1;
+      });
+      const parts = [];
+      order.forEach((lvl) => {
+        if (counts[lvl]) parts.push(`${counts[lvl]} ${lvl}`);
+      });
+      Object.keys(counts).forEach((lvl) => {
+        if (!order.includes(lvl)) parts.push(`${counts[lvl]} ${lvl}`);
+      });
+      if (parts.length <= 1) return `${QUESTIONS.length} USMLE-Style Single-Best-Answer Questions`;
+      const last = parts.pop();
+      return `${QUESTIONS.length} USMLE-Style Single-Best-Answer Questions • ${parts.join(", ")} & ${last} Questions`;
+    }
+
+    function getDiffStyle(diff) {
+      return DIFFICULTY_STYLES[diff] || {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-900",
+        pctText: "text-xs font-bold text-indigo-700",
+        barColor: "bg-indigo-600"
+      };
+    }
+
+    /**
+     * Load Saved State from localStorage (supports both object & legacy array formats)
+     */
+    function loadStateFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
+
+        if (typeof parsed.currentIndex === "number" && parsed.currentIndex >= 0 && parsed.currentIndex < QUESTIONS.length) {
+          state.currentIndex = parsed.currentIndex;
+        }
+
+        // Support new object-keyed format
+        if (parsed.selected && typeof parsed.selected === "object" && !Array.isArray(parsed.selected)) {
+          state.selected = parsed.selected;
+        } else if (Array.isArray(parsed.selectedAnswers)) {
+          parsed.selectedAnswers.forEach((val, idx) => {
+            if (typeof val === "number" && QUESTIONS[idx]) {
+              state.selected[QUESTIONS[idx].id] = val;
+            }
+          });
+        }
+
+        if (parsed.submitted && typeof parsed.submitted === "object" && !Array.isArray(parsed.submitted)) {
+          state.submitted = parsed.submitted;
+        } else if (Array.isArray(parsed.submitted)) {
+          parsed.submitted.forEach((val, idx) => {
+            if (val && QUESTIONS[idx]) {
+              state.submitted[QUESTIONS[idx].id] = true;
+            }
+          });
+        }
+
+        if (typeof parsed.completed === "boolean") {
+          state.isFinalView = parsed.completed;
+        }
+
+        recomputeScore();
+
+        const hasActivity =
+          state.currentIndex > 0 ||
+          state.isFinalView ||
+          Object.keys(state.selected).length > 0 ||
+          Object.keys(state.submitted).length > 0;
+
+        if (hasActivity) {
+          resumeSnapshot = JSON.parse(JSON.stringify({
+            currentIndex: state.currentIndex,
+            selected: state.selected,
+            submitted: state.submitted,
+            score: state.score,
+            isFinalView: state.isFinalView
+          }));
+          const answeredCount = Object.keys(state.submitted).length;
+          const locationText = state.isFinalView
+            ? "Final Results Screen"
+            : `Question ${state.currentIndex + 1} of ${QUESTIONS.length}`;
+          els.resumeBannerText.innerHTML = `<strong class="font-bold">Saved progress detected:</strong> ${escapeHtml(locationText)} • Score: ${state.score} / ${answeredCount}.`;
+          els.resumeBanner.classList.remove("hidden");
+        }
+        return true;
+      } catch (err) {
+        showStorageError("Warning: Unable to read saved progress from browser storage (" + (err && err.message ? err.message : "storage blocked") + ").");
+        return false;
+      }
+    }
+
+    /**
+     * Save Current State to localStorage
+     */
+    function saveStateToStorage() {
+      try {
+        recomputeScore();
+        const payload = {
+          currentIndex: state.currentIndex,
+          selected: state.selected,
+          submitted: state.submitted,
+          score: state.score,
+          completed: state.isFinalView
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        showStorageError("Warning: Failed to save progress to browser storage (" + (err && err.message ? err.message : "storage unavailable") + ").");
+      }
+    }
+
+    /**
+     * Clear Saved State from localStorage
+     */
+    function clearStateFromStorage() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        showStorageError("Warning: Could not clear saved progress from browser storage (" + (err && err.message ? err.message : "storage blocked") + ").");
+      }
+    }
+
+    /**
+     * Render Active Question View
+     */
+    function renderCurrentQuestion() {
+      const total = QUESTIONS.length;
+      const q = QUESTIONS[state.currentIndex];
+      const submittedTotal = Object.keys(state.submitted).length;
+      const allSubmitted = submittedTotal === total;
+      const selectedIdx = state.selected[q.id];
+      const hasSelection = typeof selectedIdx === "number";
+      const isLocked = Boolean(state.submitted[q.id]);
+      const currentScore = recomputeScore();
+
+      // Header Progress Indicators
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.questionPositionPill.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      els.submittedCountPill.textContent = `${submittedTotal} / ${total} Answered`;
+      els.runningScorePill.textContent = `Score: ${currentScore} / ${submittedTotal}`;
+      els.headerProgressFill.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      els.toggleNavigatorLabel.textContent = state.isNavigatorOpen
+        ? `Hide Grid (1–${total})`
+        : `Question Grid (1–${total})`;
+      els.navigatorDrawerTitle.textContent = `Jump to Question (1–${total})`;
+
+      if (allSubmitted) {
+        els.viewResultsHeaderBtn.classList.remove("hidden");
+      } else {
+        els.viewResultsHeaderBtn.classList.add("hidden");
+      }
+
+      // Card Header Badges
+      els.cardNumberBadge.textContent = `Question ${q.id} of ${total}`;
+      els.cardTopicBadge.textContent = q.lesson;
+
+      const diffStyle = getDiffStyle(q.difficulty);
+      els.cardDifficultyBadge.textContent = q.difficulty;
+      els.cardDifficultyBadge.className = diffStyle.cardBadge;
+
+      if (isLocked) {
+        const isCorrect = selectedIdx === q.correct;
+        els.cardLockStatusBadge.textContent = isCorrect ? "Locked • Correct" : "Locked • Incorrect";
+        els.cardLockStatusBadge.className = isCorrect
+          ? "text-xs font-bold text-emerald-700"
+          : "text-xs font-bold text-rose-700";
+      } else if (hasSelection) {
+        els.cardLockStatusBadge.textContent = `Option ${LETTERS[selectedIdx]} selected (Unlocked)`;
+        els.cardLockStatusBadge.className = "text-xs font-semibold text-blue-700";
+      } else {
+        els.cardLockStatusBadge.textContent = "Select an option below";
+        els.cardLockStatusBadge.className = "text-xs font-medium text-slate-500";
+      }
+
+      // Render Question Stem
+      els.questionStemText.textContent = q.stem;
+
+      // Render Option Buttons (A–E)
+      els.optionsList.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = selectedIdx === idx;
+        const isCorrectOpt = q.correct === idx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+        let cardClass = "option-btn w-full text-left p-4 rounded-xl border flex items-start justify-between gap-3 focus:outline-none ";
+        let badgeClass = "w-7 h-7 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ";
+        let statusTagHtml = "";
+
+        if (!isLocked) {
+          if (isSelected) {
+            cardClass += "border-2 border-indigo-600 bg-indigo-50/75 shadow-2xs focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-indigo-600 text-white";
+            statusTagHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 shrink-0">Selected</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-slate-100 text-slate-700 border border-slate-200";
+          }
+        } else {
+          btn.classList.add("cursor-default");
+          if (isCorrectOpt) {
+            cardClass += "border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950";
+            badgeClass += "bg-emerald-600 text-white";
+            statusTagHtml = isSelected
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Your Choice</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>`;
+          } else if (isSelected && !isCorrectOpt) {
+            cardClass += "border-2 border-rose-500 bg-rose-50/90 text-rose-950";
+            badgeClass += "bg-rose-600 text-white";
+            statusTagHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Choice</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white/75 text-slate-500";
+            badgeClass += "bg-slate-100 text-slate-500 border border-slate-200";
+          }
+        }
+
+        btn.className = cardClass;
+        btn.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <span class="${badgeClass}">${letter}</span>
+            <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(optText)}</span>
+          </div>
+          ${statusTagHtml}
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => {
+            state.selected[q.id] = idx;
+            els.resumeBanner.classList.add("hidden");
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+        }
+
+        els.optionsList.appendChild(btn);
+      });
+
+      // Pre-Submission Helper Hint vs Post-Submission Explanation Panel
+      if (!isLocked) {
+        els.feedbackContainer.classList.add("hidden");
+        if (hasSelection) {
+          els.selectionHintText.textContent = `Selected Option ${LETTERS[selectedIdx]} — change freely anytime before pressing "Submit Answer".`;
+          els.selectionHintText.className = "text-indigo-700 font-medium";
+        } else {
+          els.selectionHintText.textContent = "Choose an option (A–E), then press Submit Answer to lock and view the explanation.";
+          els.selectionHintText.className = "text-slate-500";
+        }
+      } else {
+        els.selectionHintText.textContent = "";
+        els.feedbackContainer.classList.remove("hidden");
+
+        const isCorrect = selectedIdx === q.correct;
+        const correctLetter = LETTERS[q.correct];
+        const correctOptText = q.options[q.correct];
+
+        if (isCorrect) {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = "Correct";
+          els.feedbackBannerSub.textContent = `Option ${correctLetter} is correct.`;
+        } else {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-rose-300 bg-rose-50 text-rose-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = `Incorrect — Correct Answer: ${correctLetter}`;
+          els.feedbackBannerSub.textContent = `You chose Option ${LETTERS[selectedIdx]}. Review the explanation and source page below.`;
+        }
+
+        els.feedbackPageBadge.textContent = q.page;
+        els.explanationCorrectAnswer.textContent = `${correctLetter}) ${correctOptText}`;
+        els.explanationPagePill.textContent = `Source: ${q.page}`;
+        els.explanationBodyText.textContent = q.explanation;
+      }
+
+      // Bottom Footer Button Visibility & State
+      els.prevQuestionBtn.disabled = state.currentIndex === 0;
+
+      if (!isLocked) {
+        els.submitAnswerBtn.classList.remove("hidden");
+        els.submitAnswerBtn.disabled = !hasSelection;
+        els.nextQuestionBtn.classList.add("hidden");
+        els.finishScoreBtn.classList.add("hidden");
+      } else {
+        els.submitAnswerBtn.classList.add("hidden");
+        const isLastQuestion = state.currentIndex === total - 1;
+        if (isLastQuestion || allSubmitted) {
+          els.finishScoreBtn.classList.remove("hidden");
+          if (!isLastQuestion && allSubmitted) {
+            els.nextQuestionBtn.classList.remove("hidden");
+          } else {
+            els.nextQuestionBtn.classList.add("hidden");
+          }
+        } else {
+          els.finishScoreBtn.classList.add("hidden");
+          els.nextQuestionBtn.classList.remove("hidden");
+        }
+      }
+
+      // Sync Question Grid
+      renderNavigatorGrid();
+    }
+
+    /**
+     * Render Collapsible Navigator Grid
+     */
+    function renderNavigatorGrid() {
+      els.navigatorGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const selectedIdx = state.selected[q.id];
+        const isSubmitted = Boolean(state.submitted[q.id]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+
+        let classes = "h-9 rounded-lg text-xs font-bold border transition flex items-center justify-center focus:outline-none ";
+        if (isSubmitted) {
+          if (selectedIdx === q.correct) {
+            classes += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 ";
+          } else {
+            classes += "bg-rose-600 text-white border-rose-600 hover:bg-rose-700 ";
+          }
+        } else if (typeof selectedIdx === "number") {
+          classes += "bg-blue-100 text-blue-900 border-blue-400 hover:bg-blue-200 ";
+        } else {
+          classes += "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 ";
+        }
+
+        if (isCurrent) {
+          classes += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+
+        btn.className = classes;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+        });
+
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Lock & Submit Current Question
+     */
+    function submitCurrentQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      if (state.submitted[q.id]) return;
+      if (typeof state.selected[q.id] !== "number") return;
+
+      state.submitted[q.id] = true;
+      els.resumeBanner.classList.add("hidden");
+      saveStateToStorage();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Request Transition to Final Score Dashboard
+     */
+    function requestFinalDashboard() {
+      const unsubmittedIndices = [];
+      QUESTIONS.forEach((q, idx) => {
+        if (!state.submitted[q.id]) {
+          unsubmittedIndices.push(idx);
+        }
+      });
+
+      if (unsubmittedIndices.length > 0) {
+        const firstMissingNum = QUESTIONS[unsubmittedIndices[0]].id;
+        showModal({
+          title: "Unsubmitted Questions Remaining",
+          body: `You have answered ${QUESTIONS.length - unsubmittedIndices.length} of ${QUESTIONS.length} questions (${unsubmittedIndices.length} unsubmitted). Unsubmitted questions are counted as incorrect on the final score dashboard.`,
+          actions: [
+            {
+              label: `Jump to Q${firstMissingNum}`,
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition",
+              onClick: () => {
+                state.currentIndex = unsubmittedIndices[0];
+                saveStateToStorage();
+                renderCurrentQuestion();
+              }
+            },
+            {
+              label: "Keep Reviewing",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Finish & View Score",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition",
+              onClick: showFinalDashboard
+            }
+          ]
+        });
+      } else {
+        showFinalDashboard();
+      }
+    }
+
+    /**
+     * Compute Metrics & Display Final Score Dashboard
+     */
+    function showFinalDashboard() {
+      state.isFinalView = true;
+      els.resumeBanner.classList.add("hidden");
+      saveStateToStorage();
+
+      // Update Header
+      els.headerSubtitle.textContent = "Final Score Report • Difficulty & Lesson Mastery Breakdown";
+      els.headerStatsGroup.classList.add("hidden");
+      els.headerProgressTrack.classList.add("hidden");
+
+      // Switch Views
+      els.examView.classList.add("hidden");
+      els.resultsView.classList.remove("hidden");
+
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+      let totalUnsubmitted = 0;
+
+      const diffOrder = ["Medium", "Hard", "Very Hard"];
+      const diffStats = {};
+      diffOrder.forEach((d) => {
+        diffStats[d] = { correct: 0, total: 0 };
+      });
+
+      const lessonStats = {};
+      LESSONS_ORDER.forEach((t) => {
+        lessonStats[t] = { correct: 0, total: 0 };
+      });
+
+      const missedQuestions = [];
+
+      QUESTIONS.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const sel = state.selected[q.id];
+        const isCorrect = isSub && sel === q.correct;
+
+        if (!isSub) {
+          totalUnsubmitted++;
+          missedQuestions.push(q);
+        } else if (isCorrect) {
+          totalCorrect++;
+        } else {
+          totalIncorrect++;
+          missedQuestions.push(q);
+        }
+
+        if (!diffStats[q.difficulty]) {
+          diffStats[q.difficulty] = { correct: 0, total: 0 };
+        }
+        diffStats[q.difficulty].total++;
+        if (isCorrect) diffStats[q.difficulty].correct++;
+
+        if (!lessonStats[q.lesson]) {
+          lessonStats[q.lesson] = { correct: 0, total: 0 };
+        }
+        lessonStats[q.lesson].total++;
+        if (isCorrect) lessonStats[q.lesson].correct++;
+      });
+
+      const overallPct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+
+      els.finalScoreHeadline.textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      els.finalPercentageBadge.textContent = `${overallPct}%`;
+
+      if (overallPct >= 85) {
+        els.finalPerformanceNote.textContent = "Exceptional mastery of Neurophysiology across Sleep, EEG, Seizures, Cortex, Speech, and Memory.";
+      } else if (overallPct >= 70) {
+        els.finalPerformanceNote.textContent = "Solid command of Neurophysiology. Review the missed questions below to close remaining gaps.";
+      } else {
+        els.finalPerformanceNote.textContent = "Review each missed question and its source page reference below before retaking the exam.";
+      }
+
+      // Render Difficulty Tier Cards + Response Breakdown Card
+      els.difficultyBreakdownGrid.innerHTML = "";
+      const activeDiffs = Object.keys(diffStats).filter((d) => diffStats[d].total > 0);
+      const totalCards = activeDiffs.length + 1;
+      els.difficultyBreakdownGrid.className = totalCards >= 4
+        ? "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200"
+        : "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200";
+
+      activeDiffs.forEach((diffName) => {
+        const st = diffStats[diffName];
+        const dStyle = getDiffStyle(diffName);
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(diffName)}</span>
+            <span class="${dStyle.pillBadge}">${st.total} Total</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <p class="text-xl font-extrabold text-slate-900">${st.correct} / ${st.total}</p>
+            <span class="${dStyle.pctText}">${pct}%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+            <div class="${dStyle.barColor} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        els.difficultyBreakdownGrid.appendChild(card);
+      });
+
+      // Overall Response Summary Card
+      const summaryCard = document.createElement("div");
+      summaryCard.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between";
+      summaryCard.innerHTML = `
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Response Breakdown</span>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Correct Answers</span>
+            <span class="font-bold text-emerald-700">${totalCorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Incorrect Answers</span>
+            <span class="font-bold text-rose-600">${totalIncorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Unsubmitted</span>
+            <span class="font-bold text-slate-500">${totalUnsubmitted}</span>
+          </div>
+        </div>
+      `;
+      els.difficultyBreakdownGrid.appendChild(summaryCard);
+
+      els.wrongCountHeading.textContent = missedQuestions.length;
+
+      // Render Lesson Breakdown Cards
+      els.topicBreakdownGrid.innerHTML = "";
+      Object.entries(lessonStats).forEach(([lessonName, stats]) => {
+        if (stats.total === 0) return;
+        const pct = Math.round((stats.correct / stats.total) * 100);
+        const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-teal-500" : "bg-rose-500";
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-slate-800">${escapeHtml(lessonName)}</span>
+            <span class="text-xs font-extrabold text-slate-900 shrink-0">${stats.correct}/${stats.total} (${pct}%)</span>
+          </div>
+          <div class="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
+            <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        els.topicBreakdownGrid.appendChild(card);
+      });
+
+      // Render "Questions You Got Wrong" List
+      renderWrongQuestionsList(missedQuestions);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Render Dedicated "Questions You Got Wrong" Review List
+     */
+    function renderWrongQuestionsList(missedQuestions) {
+      els.wrongReviewCards.innerHTML = "";
+
+      if (missedQuestions.length === 0) {
+        els.wrongReviewCards.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h4 class="text-xl font-extrabold text-emerald-950">Perfect Score — ${QUESTIONS.length} / ${QUESTIONS.length} (100%)!</h4>
+            <p class="text-sm text-emerald-800 max-w-lg mx-auto">
+              You answered every single question correctly across every difficulty level. Click "Return to Questions" above anytime to review all ${QUESTIONS.length} items.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      missedQuestions.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const selIdx = state.selected[q.id];
+        const correctLetter = LETTERS[q.correct];
+        const dStyle = getDiffStyle(q.difficulty);
+
+        const statusPillHtml = isSub
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">✕ Incorrect</span>`
+          : `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Unsubmitted</span>`;
+
+        const diffPillHtml = `<span class="${dStyle.pillBadge}">${escapeHtml(q.difficulty)}</span>`;
+
+        const userWrongRowHtml = isSub
+          ? `
+            <div class="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/90 text-rose-950 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white">${LETTERS[selIdx]}</span>
+                <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[selIdx])}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Answer</span>
+            </div>
+          `
+          : `
+            <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 text-xs sm:text-sm font-semibold">
+              No answer was submitted for this question.
+            </div>
+          `;
+
+        const correctRowHtml = `
+          <div class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white">${correctLetter}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[q.correct])}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>
+          </div>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden";
+        card.innerHTML = `
+          <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Question ${q.id}</span>
+              ${diffPillHtml}
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(q.lesson)}</span>
+            </div>
+            <div>
+              ${statusPillHtml}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <p class="text-base text-slate-900 font-medium leading-relaxed mb-5">${escapeHtml(q.stem)}</p>
+
+            <div class="space-y-2.5 mb-5">
+              ${userWrongRowHtml}
+              ${correctRowHtml}
+            </div>
+
+            <!-- Explanation & Page Reference -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-sm">
+              <p class="text-slate-700 leading-relaxed flex-1">
+                <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(q.explanation)}
+              </p>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shrink-0 self-start">
+                ${escapeHtml(q.page)}
+              </span>
+            </div>
+          </div>
+        `;
+
+        els.wrongReviewCards.appendChild(card);
+      });
+    }
+
+    /**
+     * Return from Results Dashboard to Single-Question Review
+     */
+    function returnToQuestionView() {
+      state.isFinalView = false;
+      saveStateToStorage();
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Reset Exam State & Clear localStorage
+     */
+    function resetExamCompletely() {
+      state.currentIndex = 0;
+      state.selected = {};
+      state.submitted = {};
+      state.score = 0;
+      state.isFinalView = false;
+      resumeSnapshot = null;
+
+      els.resumeBanner.classList.add("hidden");
+      clearStateFromStorage();
+      saveStateToStorage();
+
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Custom Modal Dialog (No browser alert/confirm)
+     */
+    function showModal({ title, body, actions }) {
+      els.customModalTitle.textContent = title;
+      els.customModalBody.textContent = body;
+      els.customModalActions.innerHTML = "";
+
+      actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = act.label;
+        btn.className = act.className;
+        btn.addEventListener("click", () => {
+          hideModal();
+          if (act.onClick) act.onClick();
+        });
+        els.customModalActions.appendChild(btn);
+      });
+
+      els.customModal.classList.remove("hidden");
+    }
+
+    function hideModal() {
+      els.customModal.classList.add("hidden");
+    }
+
+    /**
+     * Escape HTML Entities Safely
+     */
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Event Listeners
+     */
+    els.toggleNavigatorBtn.addEventListener("click", () => {
+      state.isNavigatorOpen = !state.isNavigatorOpen;
+      els.toggleNavigatorBtn.setAttribute("aria-expanded", String(state.isNavigatorOpen));
+      if (state.isNavigatorOpen) {
+        els.navigatorDrawer.classList.remove("hidden");
+        els.toggleNavigatorLabel.textContent = `Hide Grid (1–${QUESTIONS.length})`;
+      } else {
+        els.navigatorDrawer.classList.add("hidden");
+        els.toggleNavigatorLabel.textContent = `Question Grid (1–${QUESTIONS.length})`;
+      }
+    });
+
+    els.resumeJumpBtn.addEventListener("click", () => {
+      if (resumeSnapshot) {
+        state.currentIndex = resumeSnapshot.currentIndex;
+        state.selected = JSON.parse(JSON.stringify(resumeSnapshot.selected));
+        state.submitted = JSON.parse(JSON.stringify(resumeSnapshot.submitted));
+        state.isFinalView = Boolean(resumeSnapshot.isFinalView);
+        recomputeScore();
+      }
+      els.resumeBanner.classList.add("hidden");
+      if (state.isFinalView) {
+        showFinalDashboard();
+      } else {
+        renderCurrentQuestion();
+      }
+    });
+
+    els.prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.submitAnswerBtn.addEventListener("click", submitCurrentQuestion);
+
+    els.nextQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.finishScoreBtn.addEventListener("click", requestFinalDashboard);
+    els.viewResultsHeaderBtn.addEventListener("click", showFinalDashboard);
+    els.backToQuestionsBtn.addEventListener("click", returnToQuestionView);
+
+    els.topResetBtn.addEventListener("click", () => {
+      showModal({
+        title: "Restart Exam?",
+        body: "Are you sure you want to restart the exam? This will permanently delete all your saved progress, selected answers, and current score.",
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Yes, Delete & Restart",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.retakeExamBtn.addEventListener("click", () => {
+      showModal({
+        title: "Retake Exam from Question 1?",
+        body: `Your previous score and saved answers will be cleared so you can take the full ${QUESTIONS.length}-question exam fresh.`,
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Retake Exam",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.customModal.addEventListener("click", (e) => {
+      if (e.target === els.customModal) hideModal();
+    });
+
+    /**
+     * Keyboard Shortcuts:
+     * - A–E or 1–5: Select option (when unsubmitted)
+     * - Enter: Submit Answer (when unsubmitted & selected) or advance / finish (when submitted)
+     * - ArrowLeft / ArrowRight: Move between questions
+     */
+    document.addEventListener("keydown", (e) => {
+      if (!els.customModal.classList.contains("hidden")) {
+        if (e.key === "Escape") hideModal();
+        return;
+      }
+      if (state.isFinalView) return;
+
+      const q = QUESTIONS[state.currentIndex];
+      const isLocked = Boolean(state.submitted[q.id]);
+      const key = e.key.toUpperCase();
+
+      if (!isLocked) {
+        if (["A", "B", "C", "D", "E"].includes(key)) {
+          state.selected[q.id] = LETTERS.indexOf(key);
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+        if (["1", "2", "3", "4", "5"].includes(e.key)) {
+          state.selected[q.id] = Number(e.key) - 1;
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+      }
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!isLocked && typeof state.selected[q.id] === "number") {
+          submitCurrentQuestion();
+        } else if (isLocked) {
+          const allSubmitted = Object.keys(state.submitted).length === QUESTIONS.length;
+          if (state.currentIndex === QUESTIONS.length - 1 || allSubmitted) {
+            requestFinalDashboard();
+          } else {
+            state.currentIndex++;
+            els.resumeBanner.classList.add("hidden");
+            saveStateToStorage();
+            renderCurrentQuestion();
+          }
+        }
+      } else if (e.key === "ArrowRight" && state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex--;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    // Initialize Application
+    const loadedOk = loadStateFromStorage();
+    if (!loadedOk) {
+      saveStateToStorage();
+    }
+    if (state.isFinalView) {
+      showFinalDashboard();
+    } else {
+      renderCurrentQuestion();
+    }
+  </script>
+</body>
+</html>

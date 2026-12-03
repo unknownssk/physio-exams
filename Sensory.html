@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensory Physiology Interactive Exam</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-btn {
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:not(:disabled):active {
+      transform: scale(0.996);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-950">
+
+  <!-- ==================== STICKY TOP EXAM HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="examTitleHeading" class="text-sm sm:text-base font-bold tracking-tight text-white leading-snug">
+              Sensory Physiology Interactive Exam
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400"></p>
+          </div>
+        </div>
+
+        <!-- Live Progress Pills (Exam Mode) -->
+        <div id="headerStatsGroup" class="flex items-center justify-between lg:justify-end gap-2.5 pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-800 shrink-0">
+          <span id="questionPositionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300">
+            Question 1
+          </span>
+          <span id="submittedCountPill" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-700/60 text-xs font-semibold text-indigo-200">
+            0 Answered
+          </span>
+        </div>
+      </div>
+
+      <!-- Continuous Progress Bar -->
+      <div id="headerProgressTrack" class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="headerProgressFill" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+    <!-- Storage Warning Banner (Shown if localStorage fails) -->
+    <div id="storageErrorBanner" class="hidden bg-rose-50 border border-rose-300 text-rose-900 rounded-xl shadow-2xs px-4 py-3 flex items-center gap-3 text-xs sm:text-sm animate-reveal" role="alert">
+      <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <p id="storageErrorText" class="font-medium">
+        <strong>Storage Warning:</strong> Browser localStorage is unavailable or blocked. Your progress cannot be saved automatically.
+      </p>
+    </div>
+
+    <!-- Saved Progress Resume Banner (Restyled to match design template) -->
+    <div id="resumeBanner" class="hidden bg-indigo-50/90 border border-indigo-200 text-indigo-950 rounded-xl shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3 animate-reveal" role="region" aria-label="Saved progress">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <p id="resumeText" class="text-xs sm:text-sm font-medium text-indigo-950"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="resumeBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          Resume
+        </button>
+        <button
+          id="dismissResumeBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-indigo-800 bg-white border border-indigo-200 hover:bg-indigo-100/70 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. SINGLE-QUESTION EXAM VIEW ==================== -->
+    <section id="examView" class="space-y-5">
+
+      <!-- Top Utility Toolbar: Question Grid Toggle, Shortcuts & Restart Exam -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="toggleNavigatorBtn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span id="toggleNavigatorLabel">Question Grid</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            Keys:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">A–E</kbd> /
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">1–5</kbd> select •
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">Enter</kbd> submit/next
+          </span>
+
+          <button
+            id="viewResultsHeaderBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            View Results
+          </button>
+
+          <button
+            id="topResetBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator Grid -->
+      <div id="navigatorDrawer" class="hidden bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 id="navigatorHeading" class="text-sm font-bold text-slate-800">Jump to Question</h2>
+          <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Unanswered
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> Selected
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Locked Correct
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Locked Wrong
+            </span>
+          </div>
+        </div>
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Top Metadata Bar -->
+        <div class="bg-slate-50/90 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cardNumberBadge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Question 1
+            </span>
+            <span id="cardDifficultyBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold"></span>
+            <span id="cardTopicBadge" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold"></span>
+          </div>
+
+          <div id="cardLockStatusBadge" class="text-xs font-medium text-slate-500">
+            Select an option below
+          </div>
+        </div>
+
+        <!-- Question Stem & Interactive Options Body -->
+        <div class="p-5 sm:p-8">
+          <p id="questionStemText" class="text-base sm:text-[17px] text-slate-900 font-medium leading-relaxed mb-6"></p>
+
+          <!-- Options List -->
+          <div id="optionsList" class="space-y-3" role="radiogroup" aria-labelledby="questionStemText"></div>
+
+          <!-- Pre-Submission Helper Prompt -->
+          <div id="selectionHintBar" class="mt-4 min-h-[22px] flex items-center justify-between text-xs">
+            <span id="selectionHintText" class="text-slate-500"></span>
+          </div>
+
+          <!-- Post-Submission Immediate Feedback & Explanation Panel -->
+          <div id="feedbackContainer" class="hidden mt-6 space-y-4 animate-reveal">
+            <!-- Correct / Incorrect Status Banner -->
+            <div id="feedbackBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="feedbackBannerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+                <div>
+                  <p id="feedbackBannerTitle" class="text-sm sm:text-base font-bold"></p>
+                  <p id="feedbackBannerSub" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+              </div>
+              <span id="feedbackPageBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-800 border border-slate-300/80 shrink-0 shadow-2xs"></span>
+            </div>
+
+            <!-- Detailed Explanation Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">
+                  Correct Answer: <span id="explanationCorrectAnswer" class="text-emerald-700"></span>
+                </p>
+                <span id="explanationPagePill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold"></span>
+              </div>
+              <p id="explanationBodyText" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bottom Navigation & Action Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-7 py-4 flex items-center justify-between gap-3">
+          <button
+            id="prevQuestionBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Submit Answer Button (Shown before current question is submitted) -->
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-2xs transition"
+            >
+              Submit Answer
+            </button>
+
+            <!-- Next Question Button (Shown after current question is submitted) -->
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-2xs transition"
+            >
+              Next Question →
+            </button>
+
+            <!-- Finish & View Score Button (Shown on last question after submit, or whenever all questions are submitted) -->
+            <button
+              id="finishScoreBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs transition"
+            >
+              Finish &amp; View Score →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. FINAL SCORE DASHBOARD VIEW ==================== -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Top Score Banner Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-6 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-2.5">
+              Final Exam Score Report
+            </span>
+            <div class="flex items-baseline gap-3.5">
+              <h2 id="finalScoreHeadline" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                0 / 0
+              </h2>
+              <span id="finalPercentageBadge" class="px-3 py-1 rounded-full bg-white/10 text-teal-300 text-base sm:text-lg font-bold">
+                0%
+              </span>
+            </div>
+            <p id="finalPerformanceNote" class="text-sm text-slate-300 mt-2">
+              Performance breakdown across difficulty tiers and topics.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              id="backToQuestionsBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            >
+              ← Return to Questions
+            </button>
+            <button
+              id="retakeExamBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition"
+            >
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Difficulty Breakdown & Response Summary -->
+        <div id="breakdownCardsGrid" class="p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200"></div>
+
+        <!-- Topic / Lesson Breakdown -->
+        <div class="p-5 sm:p-7 bg-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3.5">Topic Breakdown</h3>
+          <div id="topicBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Questions You Got Wrong Dedicated Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">
+            Questions You Got Wrong (<span id="wrongCountHeading">0</span>)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Every missed or unsubmitted item listed in numerical order with your choice, correct answer, and source page reference.
+          </p>
+        </div>
+      </div>
+
+      <div id="wrongReviewCards" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (No browser alert/confirm) ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-reveal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="customModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="customModalBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="customModalActions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT QUESTION BANK & APP CONTROLLER ==================== -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "sensory_exam_v1";
+      const SOURCE_LABEL = "Sensory.pdf";
+      const SUBJECT_NAME = "Sensory physiology";
+      const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+      /**
+       * VERBATIM QUESTION BANK FROM SOURCE FILE
+       */
+      const QUESTIONS = [
+  {
+    "id": 1,
+    "difficulty": "Hard",
+    "lesson": "Reflex Action & Graded Potentials",
+    "page": 7,
+    "stem": "During an intracellular recording across a complete somatic reflex arc, a researcher applies a weak mechanical stimulus to a cutaneous receptor. A small localized depolarization is recorded at the sensory ending, yet no electrical change appears at the neuromuscular junction. Which conclusion best explains this finding?",
+    "options": [
+      "The neuromuscular end-plate potential was blocked by inhibitory postsynaptic potentials",
+      "The efferent motor neuron conducted a subthreshold graded potential to muscle",
+      "The skeletal muscle fiber generated a localized non-propagated receptor response",
+      "The generator potential failed to reach firing threshold in the afferent fiber",
+      "The central interneuron converted an action potential into a smaller impulse"
+    ],
+    "correctIndex": 3,
+    "explanation": "Receptor potentials are local, graded responses that remain confined to the receptor unless they reach threshold. Because the stimulus was too weak, no all-or-none action potential was triggered in the afferent neuron to propagate through the reflex arc."
+  },
+  {
+    "id": 2,
+    "difficulty": "Very Hard",
+    "lesson": "Reflex Action & Generator Potential",
+    "page": 10,
+    "stem": "A researcher bathes an isolated cutaneous receptor and its attached sensory axon in a local anesthetic solution before applying a strong pinch. Recording electrodes detect a normal local depolarization inside the receptor capsule, yet the skeletal muscle effector fails to contract. Which component of the reflex arc is directly preventing impulse transmission?",
+    "options": [
+      "The unmyelinated nerve ending inside the receptor capsule",
+      "The afferent sensory neuron conducting toward the spinal cord",
+      "The non-specific sodium channels opening during mechanical deformation",
+      "The central interneuron linking sensory and motor pathways",
+      "The effector skeletal muscle membrane at the motor end-plate"
+    ],
+    "correctIndex": 1,
+    "explanation": "Unlike nerve fibers, receptor potentials are not blocked by local anesthetics, so the receptor still depolarizes normally. However, the local anesthetic blocks action potential conduction along the afferent sensory fiber of the reflex arc, preventing signals from reaching the spinal cord."
+  },
+  {
+    "id": 3,
+    "difficulty": "Hard",
+    "lesson": "Sensory Receptors & Muller's Law",
+    "page": 10,
+    "stem": "A 24-year-old man accidentally presses firmly on his closed eye and immediately perceives bright flashes of light in complete darkness. Which physiological principle best accounts for this visual perception?",
+    "options": [
+      "Cross-activation of corneal free nerve endings transmitting visual sensations",
+      "Logarithmic compression of mechanical pressure signals inside optic nerve fibers",
+      "Adequate stimulation of cutaneous mechanoreceptors projecting to occipital cortex",
+      "Rapid adaptation of ocular teleceptors converting pressure into thermal signals",
+      "Strong inadequate stimulation exciting retinal photoreceptors to signal light"
+    ],
+    "correctIndex": 4,
+    "explanation": "Under Muller's law of specific nerve energy, stimulating a receptor with a strong inadequate stimulus\u2014such as mechanical pressure on the retina\u2014still evokes the specific sensation to which that receptor is dedicated, producing flashes of light."
+  },
+  {
+    "id": 4,
+    "difficulty": "Very Hard",
+    "lesson": "Muller's Law & Pain Receptors",
+    "page": 10,
+    "stem": "A 31-year-old woman gets a tiny speck of dust on the center of her cornea, triggering intense pain alongside awareness of touch and coolness. Unlike retinal photoreceptors, why can corneal receptors signal multiple distinct sensory modalities?",
+    "options": [
+      "Myelinated optic fibers carry both thermal and mechanical impulses to cortex",
+      "Rapid redistribution of corneal fluid allows one receptor to change specificity",
+      "Encapsulated corpuscles in the cornea lower their firing threshold during injury",
+      "Corneal free nerve endings are the sole receptors exempt from Muller's law",
+      "High receptor convergence in the cornea merges separate modalities into one fiber"
+    ],
+    "correctIndex": 3,
+    "explanation": "Free nerve endings are the only sensory receptors that do not obey Muller's law of specific nerve energy. Because the cornea contains only free nerve endings, it can respond to pain, touch, and temperature rather than a single modality."
+  },
+  {
+    "id": 5,
+    "difficulty": "Very Hard",
+    "lesson": "Generator Potential Properties",
+    "page": 10,
+    "stem": "In an experiment on an isolated Pacinian corpuscle, bathing the receptor in a solution with markedly reduced sodium concentration completely abolishes the local response to mechanical deformation. If normal sodium is restored and two subthreshold mechanical taps are applied 2 milliseconds apart, what happens next?",
+    "options": [
+      "Capsule fluid redistribution increases sodium permeability and triggers repetitive firing",
+      "Potassium efflux immediately hyperpolarizes the central nerve core and blocks firing",
+      "The second tap fails to depolarize because of an absolute refractory period",
+      "The myelin sheath inside the capsule prevents local current from reaching nodes",
+      "The two generator potentials summate to depolarize the first node of Ranvier"
+    ],
+    "correctIndex": 4,
+    "explanation": "Generator potentials depend on sodium influx, last longer than 5 milliseconds, and have no absolute refractory period. Consequently, two subthreshold taps delivered 2 milliseconds apart summate to reach the 10-millivolt firing level and depolarize the first node of Ranvier inside the capsule."
+  },
+  {
+    "id": 6,
+    "difficulty": "Hard",
+    "lesson": "Weber-Fechner Law & Compression",
+    "page": 11,
+    "stem": "A cutaneous mechanoreceptor discharges at 20 action potentials per second when stimulated at a baseline intensity of 10 arbitrary units. If the stimulus intensity is suddenly increased to 10,000 arbitrary units, which firing rate is expected along its afferent fiber?",
+    "options": [
+      "200 impulses per second due to linear scaling with receptor potential",
+      "20,000 impulses per second because generator amplitude matches stimulus strength",
+      "6 impulses per second due to rapid compression of sensory coding",
+      "60 impulses per second due to a threefold logarithmic frequency increase",
+      "800 impulses per second because the nerve reaches its refractory limit"
+    ],
+    "correctIndex": 3,
+    "explanation": "According to the Weber-Fechner law, action potential frequency is proportional to the logarithm of stimulus intensity. Increasing intensity 1000-fold (from 10 to 10,000) raises firing frequency only 3-fold (log 1000 = 3), from 20 to 60 impulses per second."
+  },
+  {
+    "id": 7,
+    "difficulty": "Very Hard",
+    "lesson": "Receptor Adaptation vs Fatigue",
+    "page": 12,
+    "stem": "A researcher applies continuous constant pressure to an isolated Pacinian corpuscle under hypoxic conditions and observes that afferent action potentials cease within milliseconds. Removing the outer concentric fluid lamellae while maintaining the same constant pressure causes sustained firing. Which mechanism best explains the original cessation of impulses?",
+    "options": [
+      "Depletion of light-sensitive photopigments within the unmyelinated receptor membrane",
+      "Lactic acid accumulation inside the nerve core induced by oxygen deprivation",
+      "Capsular fluid redistribution equalizing mechanical pressure on the central nerve core",
+      "Complete inactivation of the sodium-potassium pump caused by hypoxic metabolic failure",
+      "Slow muscular fatigue of the surrounding tissue reducing mechanical deformation"
+    ],
+    "correctIndex": 2,
+    "explanation": "Receptor adaptation is unaffected by oxygen lack (unlike skeletal muscle fatigue) and occurs rapidly during constant stimulation. In Pacinian corpuscles, fluid within the concentric capsule redistributes to equalize pressure on the central nerve core, stopping the generator potential."
+  },
+  {
+    "id": 8,
+    "difficulty": "Hard",
+    "lesson": "Sensory Coding & Recruitment",
+    "page": 13,
+    "stem": "Three primary cutaneous sensory neurons with partially overlapping peripheral receptive fields converge onto a single second-order neuron in the spinal cord. When a light pinprick at the center of one primary field is replaced by a much heavier force at the exact same spot, how does the nervous system encode the stronger intensity?",
+    "options": [
+      "By narrowing the secondary neuron receptive field to eliminate spatial overlap",
+      "By reducing afferent action potential frequency to conserve central energy",
+      "By increasing afferent firing rate and recruiting adjacent sensory units",
+      "By switching impulse conduction from Muller's law to the law of projection",
+      "By shifting cortical projection from the leg area to the face representation"
+    ],
+    "correctIndex": 2,
+    "explanation": "Stimulus intensity is coded by increasing action potential frequency along the active afferent fiber (Weber-Fechner law) and by spreading over a wider skin area to recruit surrounding sensory units."
+  },
+  {
+    "id": 9,
+    "difficulty": "Hard",
+    "lesson": "Classification of Sensations",
+    "page": 14,
+    "stem": "A 48-year-old man with selective loss of deep proprioceptive receptors in his right hand retains intact cutaneous pain, touch, and temperature perception. When tested with his eyes closed, which somatic sensation will still be impaired despite normal cutaneous receptor function?",
+    "options": [
+      "Recognition of familiar three-dimensional objects placed in his right palm",
+      "Withdrawal reflex triggered by pricking the skin over his dorsal hand",
+      "Discrimination between a warm metallic object and a cold wooden block",
+      "Localization of a single light pinprick applied to his index fingertip",
+      "Perception of a dull burning sensation after brief cutaneous thermal injury"
+    ],
+    "correctIndex": 0,
+    "explanation": "Stereognosis and vibration sense are mixed (combined) somatic sensations that require both cutaneous and deep proprioceptive receptors. Losing deep proprioceptors impairs stereognosis even when cutaneous touch remains intact."
+  },
+  {
+    "id": 10,
+    "difficulty": "Hard",
+    "lesson": "Pain Receptors & TRP Channels",
+    "page": 16,
+    "stem": "Topical application of capsaicin cream to healthy forearm skin produces an immediate burning sensation without actual tissue heating. Which molecular mechanism on nociceptive terminals directly mediates this burning response?",
+    "options": [
+      "Closure of voltage-gated calcium channels induced by endogenous enkephalin release",
+      "Direct depolarization of Krause end bulbs through rapid heat conduction changes",
+      "Opening of nonselective cation TRPV1 channels sensitive to capsaicin and intense heat",
+      "Stimulation of acid-sensing ion channels by alkaline shifts in skin pH",
+      "Activation of mechanosensitive TRPA1 channels coupled to rapid myelinated A-delta fibers"
+    ],
+    "correctIndex": 2,
+    "explanation": "TRPV1 channels on unmyelinated nociceptive nerve terminals are nonselective cation channels activated by capsaicin, acids, and intense heat. Their opening depolarizes pain fibers to produce a burning sensation."
+  },
+  {
+    "id": 11,
+    "difficulty": "Very Hard",
+    "lesson": "Fast vs Slow Cutaneous Pain",
+    "page": 17,
+    "stem": "A 35-year-old man sits with his leg crossed for 20 minutes, applying moderate mechanical pressure to his peroneal nerve. When his foot is subsequently pricked with a needle, he fails to feel the immediate sharp prick but perceives a delayed, poorly localized burning ache accompanied by nausea. Which neural structure remained functional to mediate his symptoms?",
+    "options": [
+      "Unmyelinated C fibers synapsing in substantia gelatinosa of Rolandi",
+      "Myelinated A-delta fibers synapsing in lamina marginalis of dorsal horn",
+      "Thermo-sensitive nociceptors projecting through the neo-lateral spinothalamic tract",
+      "Myelinated A-alpha fibers projecting to Clarke nucleus in lamina six",
+      "Myelinated A-beta fibers ascending directly in the ipsilateral gracile tract"
+    ],
+    "correctIndex": 0,
+    "explanation": "Moderate pressure on a nerve selectively blocks myelinated A fibers (eliminating fast pricking pain), whereas unmyelinated C fibers are spared (being blocked best by local anesthetics). C fibers carry slow burning pain to laminae II and III (substantia gelatinosa of Rolandi) and trigger parasympathetic reactions like nausea."
+  },
+  {
+    "id": 12,
+    "difficulty": "Hard",
+    "lesson": "Deep Pain & Autonomic Reactions",
+    "page": 17,
+    "stem": "A 62-year-old man with severe lower-limb atherosclerosis develops cramping calf pain after walking two blocks, accompanied by bradycardia, hypotension, nausea, and pupillary constriction. Which afferent pathway and autonomic mechanism explain these accompanying systemic signs?",
+    "options": [
+      "Myelinated A-beta fibers projecting directly to the hypothalamic periventricular nucleus",
+      "Unmyelinated C fibers sending collaterals to the brainstem reticular formation",
+      "Neo-lateral spinothalamic axons terminating exclusively in the postcentral sensory cortex",
+      "Myelinated A-delta fibers sending collaterals to spinal anterior horn cells",
+      "Sympathetic efferent fibers stimulating adrenal release during mild superficial injury"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ischemic skeletal muscle pain (intermittent claudication) is a deep pain transmitted by unmyelinated C fibers. Deep and visceral pain pathways send collaterals to the brainstem reticular formation to produce parasympathetic reactions, including decreased heart rate, hypotension, nausea, and miosis."
+  },
+  {
+    "id": 13,
+    "difficulty": "Very Hard",
+    "lesson": "Visceral & Referred Pain Theories",
+    "page": 20,
+    "stem": "A 54-year-old man with acute myocardial ischemia experiences severe pain along the medial border of his left arm and little finger rather than inside his chest. According to the convergence-projection theory, which neural arrangement produces this mislocalization?",
+    "options": [
+      "Cardiac and cutaneous afferents enter different dorsal roots but share one dorsal horn neuron",
+      "High density of myocardial nociceptors overwhelms the cortical representation of the chest wall",
+      "A single bifurcating dorsal root axon innervates both cardiac muscle and forearm epidermis",
+      "Visceral C fibers cross in the medulla to join the contralateral medial lemniscus",
+      "Antidromic impulses in sympathetic fibers cause local vasodilatation in the left little finger"
+    ],
+    "correctIndex": 0,
+    "explanation": "In the convergence-projection theory, visceral and somatic pain fibers enter the spinal cord through different dorsal roots but converge onto the same dorsal horn cell. Because the sensory cortex associates that neuron with the skin, it projects the pain to the arm according to the law of projection."
+  },
+  {
+    "id": 14,
+    "difficulty": "Hard",
+    "lesson": "Referred Pain & Somatic Reactions",
+    "page": 20,
+    "stem": "A 19-year-old man presents with pain initially felt around the umbilicus and epigastrium, followed by rigid contraction of his abdominal wall muscles during palpation. Which neural connection directly mediates this protective abdominal muscle spasm?",
+    "options": [
+      "Direct synaptic projections from visceral afferents onto hypothalamic neurosecretory cells",
+      "Descending serotonergic fibers from the raphe magnus inhibiting alpha motor neurons",
+      "Antidromic dorsal root impulses releasing substance P onto skeletal muscle fibers",
+      "Spinocerebellar collaterals activating gamma motor neurons in the contralateral cord",
+      "Collaterals from ascending pain fibers exciting spinal anterior horn motor neurons"
+    ],
+    "correctIndex": 4,
+    "explanation": "Appendicular visceral pain is referred to the umbilicus and epigastrium and triggers reflex spasm of overlying skeletal muscles (guarding rigidity). This somatic reflex occurs via collaterals from the pain pathway to the anterior horn cells of the spinal cord."
+  },
+  {
+    "id": 15,
+    "difficulty": "Very Hard",
+    "lesson": "Primary vs Secondary Hyperalgesia",
+    "page": 22,
+    "stem": "Twenty-four hours after a localized thermal burn on his forearm, a 28-year-old man feels severe, exaggerated pain when pinched on normal-appearing skin 4 centimeters away from the red, swollen blister. Gently brushing that surrounding normal skin with cotton does not elicit pain. Which mechanism best accounts for the heightened pain in the surrounding skin?",
+    "options": [
+      "Loss of descending serotonergic inhibition exclusively within the ipsilateral thalamus",
+      "Convergence of surrounding afferents onto spinal neurons facilitated with excess substance P",
+      "Selective demyelination of A-beta touch fibers unmasking tonic C-fiber discharges",
+      "Antidromic axon reflexes causing local arteriolar vasodilatation and edema around intact endings",
+      "Direct liberation of bradykinin and potassium lowering receptor thresholds in healthy skin"
+    ],
+    "correctIndex": 1,
+    "explanation": "Secondary hyperalgesia occurs in normal-appearing skin surrounding an injury, where painful stimuli evoke severe pain due to central neuronal facilitation. Pain impulses from the primary injury converge on spinal cord neurons and load them with substance P, amplifying painful signals arriving from the surrounding zone."
+  },
+  {
+    "id": 16,
+    "difficulty": "Very Hard",
+    "lesson": "Primary Hyperalgesia & Axon Reflex",
+    "page": 22,
+    "stem": "Following localized skin trauma, a researcher selectively blocks antidromic impulse conduction along peripheral sensory axon collaterals while leaving orthodromic conduction to the spinal cord intact. How will the injured skin area differ from an untreated burn site?",
+    "options": [
+      "Local arteriolar vasodilatation, edema, and pressure-induced pain will decrease",
+      "Non-painful mechanical stimuli will fail to activate dorsal column A-beta fibers",
+      "Release of prostaglandins and potassium from damaged keratinocytes will stop",
+      "Central sensitization of spinothalamic neurons will shift to the opposite cord",
+      "Convergence-facilitation in the dorsal horn will be abolished in surrounding skin"
+    ],
+    "correctIndex": 0,
+    "explanation": "In primary hyperalgesia, antidromic impulses traveling down sensory axon branches trigger a local axon reflex that causes arteriolar vasodilatation and edema. Blocking antidromic conduction prevents this fluid buildup and the continuous mechanical pressure it exerts on sensitized nociceptors."
+  },
+  {
+    "id": 17,
+    "difficulty": "Very Hard",
+    "lesson": "Descending Analgesia System",
+    "page": 23,
+    "stem": "Microinjection of a selective serotonin receptor antagonist into the dorsal horn of the spinal cord completely blocks the pain-relieving effect of electrically stimulating the midbrain periaqueductal gray. Which step in the descending analgesia cascade is directly interrupted by this antagonist?",
+    "options": [
+      "Release of beta-endorphin from hypothalamic periventricular neurons onto midbrain nuclei",
+      "Activation of spinal pain inhibitory complex interneurons by raphe magnus fibers",
+      "Postsynaptic hyperpolarization of thalamic relay neurons by circulating dynorphins",
+      "Dopaminergic stimulation of the substantia nigra by ascending spinothalamic collaterals",
+      "Direct closure of presynaptic calcium channels on C fibers by serotonin"
+    ],
+    "correctIndex": 1,
+    "explanation": "Enkephalinergic neurons in the periaqueductal gray excite the raphe magnus nucleus in the upper medulla, which projects descending serotonergic (5-HT) fibers to the spinal dorsal horn. Blocking dorsal horn serotonin receptors prevents activation of the pain inhibitory complex and substantia gelatinosa interneurons."
+  },
+  {
+    "id": 18,
+    "difficulty": "Hard",
+    "lesson": "Brain Opiate System",
+    "page": 25,
+    "stem": "A 40-year-old man who sustained an acute femoral fracture exhibits elevated plasma levels of endogenous opioid peptides alongside marked constipation. Which mechanism explains both his endogenous pain modulation and his reduced gastrointestinal motility?",
+    "options": [
+      "Circulating opioid peptides binding opiate receptors in both spinal cord and gut",
+      "Selective blockade of peripheral TRPV1 cation channels by circulating Met-enkephalin",
+      "Descending serotonergic fibers directly inhibiting smooth muscle contraction in the colon",
+      "Rapid adaptation of visceral stretch receptors inside the intestinal wall",
+      "Parasympathetic vagal overactivity triggered by collaterals to the brainstem reticular formation"
+    ],
+    "correctIndex": 0,
+    "explanation": "During acute pain, endogenous opioid peptides (enkephalins, beta-endorphins, dynorphins) rise in plasma as neurohormones in addition to acting inside CNS vesicles. Opiate receptors are located both in the CNS (PAG and SGR) and in peripheral tissues such as the gastrointestinal tract and kidney."
+  },
+  {
+    "id": 19,
+    "difficulty": "Very Hard",
+    "lesson": "Gate Theory of Pain Inhibition",
+    "page": 25,
+    "stem": "Immediately after stubbing his toe, a 26-year-old man vigorously rubs the skin of his foot, which rapidly diminishes both the burning ache and his accompanying nausea. Which physiological mechanism explains why rubbing relieves both the pain and the autonomic symptoms?",
+    "options": [
+      "Cutaneous mechanoreceptors project directly to the hypothalamus to suppress parasympathetic nausea",
+      "Unmyelinated C fibers from skin directly hyperpolarize pain neurons in lamina marginalis",
+      "Mechanical pressure blocks slow C fibers while sparing fast A-delta pain transmission",
+      "Rapid myelinated A fibers inhibit pain in laminae two and three before spinothalamic ascent",
+      "Rubbing accelerates fluid redistribution inside nociceptors to induce rapid receptor adaptation"
+    ],
+    "correctIndex": 3,
+    "explanation": "According to the gate theory, rubbing the skin stimulates rapid myelinated A fibers that inhibit incoming pain signals at the first gate\u2014the substantia gelatinosa of Rolandi (laminae II and III)\u2014before they enter the spinothalamic tract, thereby reducing both pain perception and autonomic reactions."
+  },
+  {
+    "id": 20,
+    "difficulty": "Hard",
+    "lesson": "Pain Therapy & Spinal Tracts",
+    "page": 26,
+    "stem": "A 58-year-old man with intractable unilateral lower-limb pain undergoes a surgical transection of the anterolateral quadrant of his thoracic spinal cord. Which sensory deficit will appear below the surgical level immediately after recovery?",
+    "options": [
+      "Complete loss of all somatic sensations bilaterally below the thoracic surgical level",
+      "Loss of conscious proprioception and stereognosis on the same side as the lesion",
+      "Loss of vibration and two-point discrimination on the side opposite to the lesion",
+      "Loss of pain and crude touch on the same side as the lesion",
+      "Loss of pain and temperature on the side opposite to the surgical lesion"
+    ],
+    "correctIndex": 4,
+    "explanation": "Anterolateral cordotomy relieves intractable pain by cutting the ascending lateral and ventral spinothalamic tracts in the spinal cord. Because these second-order axons have already crossed anterior to the central canal, pain, temperature, and crude touch are lost on the opposite side below the cut."
+  },
+  {
+    "id": 21,
+    "difficulty": "Hard",
+    "lesson": "Touch Receptors & Fiber Types",
+    "page": 27,
+    "stem": "A researcher compares two cutaneous touch receptors: one adapts rapidly to continuous skin indentation and conducts via A-beta fibers, whereas the other conducts poorly localized touch via A-delta fibers. Which pair of receptors matches these two recordings?",
+    "options": [
+      "Merkel disc and Ruffini corpuscle",
+      "Meissner corpuscle and free nerve ending",
+      "Free nerve ending and Meissner corpuscle",
+      "Spray type ending and Merkel disc",
+      "Pacinian corpuscle and basket hair ending"
+    ],
+    "correctIndex": 1,
+    "explanation": "Meissner's corpuscles are rapidly adapting fine-touch mechanoreceptors that conduct via myelinated A-beta fibers, whereas free nerve endings mediate poorly localized crude touch via myelinated A-delta fibers."
+  },
+  {
+    "id": 22,
+    "difficulty": "Very Hard",
+    "lesson": "Tactile Discrimination",
+    "page": 27,
+    "stem": "When two compass points separated by 4 millimeters are pressed simultaneously onto a healthy blindfolded volunteer, she perceives two distinct points on her lips but only a single point on her thoracic back. Which anatomical feature of the dorsal skin explains why the two stimuli merge into one sensation?",
+    "options": [
+      "Dorsal skin contains only rapidly adapting Pacinian corpuscles lacking spatial coding",
+      "Thoracic afferents cross twice before reaching a narrow thalamic relay zone",
+      "Dorsal touch impulses ascend via unmyelinated C fibers with wide receptive fields",
+      "Cutaneous receptors on the back have a two-point threshold below two millimeters",
+      "Multiple primary sensory neurons converge onto shared second-order spinal pathways"
+    ],
+    "correctIndex": 4,
+    "explanation": "High tactile discrimination (such as the 2-millimeter threshold on the lips and fingertips) requires densely crowded receptors, wide cortical representation, and separate afferent fibers with no convergence. On the back (15-millimeter threshold), lower receptor density and pathway convergence merge nearby points into one."
+  },
+  {
+    "id": 23,
+    "difficulty": "Very Hard",
+    "lesson": "Stereognosis & Astereognosis",
+    "page": 28,
+    "stem": "A 52-year-old woman with normal motor strength and intact pain and temperature sensation cannot identify a key or coin placed in her right hand with her eyes closed. Brain MRI reveals a focal ischemic lesion restricted to the left parietal cortex posterior to the postcentral gyrus. Which cortical areas are damaged to produce this deficit?",
+    "options": [
+      "Cortical areas three, one, and two receiving primary thalamic projections",
+      "Cortical areas five and seven responsible for combined sensory integration",
+      "Insular cortex processing visceral and deep aching muscular sensations",
+      "Precentral motor cortex controlling fine finger movements during object palpation",
+      "Occipital visual association cortex mediating mental visualization of familiar objects"
+    ],
+    "correctIndex": 1,
+    "explanation": "Stereognosis requires integration of cutaneous fine touch and deep proprioceptive inputs carried by the cuneate tract to cortical areas 5 and 7. A lesion in areas 5 and 7 produces astereognosis even when primary postcentral sensory areas (3, 1, 2) are spared."
+  },
+  {
+    "id": 24,
+    "difficulty": "Hard",
+    "lesson": "Temperature Sensation",
+    "page": 28,
+    "stem": "A blindfolded subject touches two objects maintained at a constant temperature of 12 degrees Celsius, one made of polished steel and the other of thick wool, and reports that the steel feels markedly colder. Which receptor property explains this difference in perceived temperature?",
+    "options": [
+      "Steel activates thermo-sensitive nociceptors below ten degrees Celsius via C fibers",
+      "Cold receptors adapt completely within milliseconds when contacting low-conductivity materials",
+      "Higher rate of heat conduction from skin accelerates Krause end-bulb cooling",
+      "Steel directly opens mechanical sodium channels in dermal Pacinian corpuscles",
+      "Wool triggers paradoxical discharge of warm free nerve endings at low temperatures"
+    ],
+    "correctIndex": 2,
+    "explanation": "Thermoreceptors are stimulated by changes in their metabolic activity driven by the rate of heat conduction from the skin. Because steel conducts heat away from the skin much faster than wool at the same 12-degree temperature, it stimulates Krause cold receptors more strongly."
+  },
+  {
+    "id": 25,
+    "difficulty": "Very Hard",
+    "lesson": "Paradoxical Cold Sensation",
+    "page": 29,
+    "stem": "Stepping under a shower heated to exactly 45 degrees Celsius causes a healthy man to shiver and briefly feel cold before perceiving warmth. Which anatomical and physiological factors account for this initial cold perception?",
+    "options": [
+      "Below ten degrees Celsius, Krause end bulbs discharge continuously without sensory adaptation",
+      "Deep hypothalamic thermoreceptors detect blood cooling before cutaneous warm endings activate",
+      "Superficial, tenfold more numerous cold receptors transiently fire at forty-five degrees",
+      "Cold receptors adapt rapidly above forty-five degrees while warm receptors stop firing",
+      "Warm C fibers conduct faster than cold A-delta fibers during thermal shifts"
+    ],
+    "correctIndex": 2,
+    "explanation": "Paradoxical cold sensation occurs at 45 degrees Celsius because cold receptors are ten times more numerous than warm receptors, sit more superficially in the skin, and momentarily discharge at 45 degrees before warm free nerve endings dominate."
+  },
+  {
+    "id": 26,
+    "difficulty": "Hard",
+    "lesson": "Itch, Tickling & Pain Threshold",
+    "page": 29,
+    "stem": "Mild chemical irritation of the epidermis triggers an annoying sensation and a vigorous scratch reflex without producing pain or a protective withdrawal reflex. How does the cutaneous stimulus intensity responsible for this sensation compare with that of nociception?",
+    "options": [
+      "It produces a pleasant mechanical sensation mediated exclusively by Pacinian corpuscles",
+      "It stimulates deep joint proprioceptors rather than superficial cutaneous nerve endings",
+      "It induces antidromic arteriolar vasodilatation characteristic of primary hyperalgesic lesions",
+      "It exceeds the pain threshold and selectively activates myelinated A-alpha fibers",
+      "It irritates superficial skin endings below the tissue-damage threshold required for pain"
+    ],
+    "correctIndex": 4,
+    "explanation": "Itching is an annoying sensation caused by mild skin irritation that stays below the tissue-damage threshold of pain and triggers a scratch reflex rather than a withdrawal reflex."
+  },
+  {
+    "id": 27,
+    "difficulty": "Hard",
+    "lesson": "Deep Proprioceptive Sensations",
+    "page": 29,
+    "stem": "A 45-year-old woman holds a heavy book in her outstretched, unsupported right hand with her eyes closed. Which receptor group is primarily responsible for signaling the degree of muscle tension in her arm?",
+    "options": [
+      "Slowly adapting free nerve endings mediating dull aching muscular ischemia pain",
+      "Rapidly adapting hair end organs responding to cutaneous hair shaft deflection",
+      "Moderately adapting Krause end bulbs detecting local skin temperature elevations",
+      "Slowly adapting Golgi tendon organs and muscle spindles in deep tissues",
+      "Rapidly adapting Meissner corpuscles located in the dermal papillae of palm"
+    ],
+    "correctIndex": 3,
+    "explanation": "Deep proprioceptive sensations include muscle pressure in a supported hand and muscle tension in an unsupported hand. These signals are carried from deep muscles, tendons, and joints by slowly adapting proprioceptors such as muscle spindles, Golgi tendon organs, and spray endings."
+  },
+  {
+    "id": 28,
+    "difficulty": "Hard",
+    "lesson": "Vibration Sense & Trigeminal Pathway",
+    "page": 30,
+    "stem": "During a neurological exam, a 500-hertz vibrating tuning fork is placed first on a patient's cheekbone and then on the soft tissue of his cheek. The patient perceives the vibration in both locations, though much more intensely over the bone. Which combination of receptors and pathway mediates this perception?",
+    "options": [
+      "Pacinian corpuscles transmitting impulses centrally through the trigeminal nerve pathway",
+      "Krause end bulbs transmitting rapid mechanical pulses to the spinal lemniscus",
+      "Intraosseous mechanoreceptors inside the cheekbone projecting to the medial lemniscus",
+      "Meissner corpuscles transmitting impulses centrally through the ipsilateral cuneate tract",
+      "Merkel discs transmitting high-frequency oscillations through the ventral spinothalamic tract"
+    ],
+    "correctIndex": 0,
+    "explanation": "High-frequency vibration (500 Hz) stimulates Pacinian corpuscles, whereas 80 Hz stimulates Meissner's corpuscles. Bone contains no vibration receptors itself\u2014it merely amplifies vibration as a hollow organ\u2014and facial vibration is carried centrally by the trigeminal nerve."
+  },
+  {
+    "id": 29,
+    "difficulty": "Very Hard",
+    "lesson": "Spinothalamic Pathways & Terminations",
+    "page": 34,
+    "stem": "A focal vascular lesion destroys the right posterolateral ventral nucleus of the thalamus (PLVNT) while sparing the hypothalamus and brainstem. When a noxious thermal stimulus is applied to the patient's left foot, which response will remain largely preserved despite loss of sharp pain localization?",
+    "options": [
+      "Autonomic and emotional reactions mediated by paleo-lateral spinothalamic terminations",
+      "Fine two-point tactile discrimination mediated by postcentral gyrus neurons",
+      "Conscious joint position sense mediated by dorsal column-medial lemniscal relays",
+      "Stereognostic object recognition mediated by parietal association areas five and seven",
+      "Rapid pricking pain localization mediated by neo-lateral cortical projections"
+    ],
+    "correctIndex": 0,
+    "explanation": "While neo-lateral spinothalamic fibers relay in PLVNT to reach the primary sensory cortex, 90% of paleo-lateral spinothalamic fibers terminate directly in the reticular formation, hypothalamus, periaqueductal gray, and tectal area, preserving autonomic and emotional pain reactions."
+  },
+  {
+    "id": 30,
+    "difficulty": "Very Hard",
+    "lesson": "Spinocerebellar Pathways",
+    "page": 33,
+    "stem": "A researcher selectively transects the right inferior cerebellar peduncle in an experimental animal while sparing the superior cerebellar peduncles. Which unconscious proprioceptive pathway will be directly interrupted before reaching the cerebellar cortex?",
+    "options": [
+      "Crossed ventral spinocerebellar fibers ascending from the opposite lumbar horn",
+      "Spinocervical tract fibers ascending in the left posterolateral spinal column",
+      "Internal arcuate fibers originating from the left gracile and cuneate nuclei",
+      "Uncrossed dorsal spinocerebellar fibers arising from right Clarke nucleus",
+      "Corticothalamic sensory radiation fibers traversing the posterior internal capsule"
+    ],
+    "correctIndex": 3,
+    "explanation": "Second-order neurons of the dorsal (direct) spinocerebellar tract originate in Clarke's nucleus (lamina VI), ascend uncrossed on the same side of the spinal cord, and enter the ipsilateral cerebellum through the inferior cerebellar peduncle."
+  },
+  {
+    "id": 31,
+    "difficulty": "Very Hard",
+    "lesson": "Spinocervical Accessory Pathway",
+    "page": 34,
+    "stem": "An experimental lesion selectively destroys the gracile and cuneate fasciculi in the mid-thoracic dorsal columns while sparing the posterolateral white columns. Despite this lesion, rapid tactile signals from the hindlimb still reach the contralateral thalamus via an accessory pathway. Where do the fibers of this accessory pathway cross the midline?",
+    "options": [
+      "Inside the dorsal horn lamina four prior to ascending in the posterolateral column",
+      "Immediately upon entering the spinal cord in front of the central canal",
+      "After synapsing in the lateral cervical nucleus of the upper two cervical segments",
+      "Within the lower medulla as internal arcuate fibers forming the sensory decussation",
+      "At the level of the midbrain decussation of the superior cerebellar peduncles"
+    ],
+    "correctIndex": 2,
+    "explanation": "The spinocervical tract acts as a faster accessory pathway to the dorsal columns: second-order neurons from lamina IV ascend ipsilaterally in the posterolateral column to the lateral cervical nucleus (C1\u2013C2), where third-order axons cross to join the contralateral medial lemniscus."
+  },
+  {
+    "id": 32,
+    "difficulty": "Hard",
+    "lesson": "Lissauer Tract & Dorsal Horn Laminae",
+    "page": 34,
+    "stem": "A focal lesion restricted to the tract of Lissauer at the T8 spinal segment interrupts incoming first-order axons before they synapse in the dorsal horn. Which sensory deficit is most directly associated with damage to this tract?",
+    "options": [
+      "Complete paralysis of ipsilateral lower limb muscles due to ventral horn loss",
+      "Loss of conscious vibration sense ascending in the ipsilateral fasciculus gracilis",
+      "Interruption of crossed second-order axons ascending in the ventral spinothalamic tract",
+      "Abolition of unconscious muscle spindle input to Clarke nucleus in lamina six",
+      "Impaired pain and temperature transmission across adjacent thoracic spinal segments"
+    ],
+    "correctIndex": 4,
+    "explanation": "The tract of Lissauer is formed by central axons of first-order spinothalamic neurons ascending or descending a few spinal segments before synapsing in the dorsal horn, so damaging it disrupts pain and temperature input across those segments."
+  },
+  {
+    "id": 33,
+    "difficulty": "Very Hard",
+    "lesson": "Trigeminal Pathway Nuclei",
+    "page": 35,
+    "stem": "A 41-year-old man develops a focal brainstem lesion destroying the left mesencephalic trigeminal nucleus while sparing the Gasserian ganglion and spinal trigeminal nucleus. Which sensory function is uniquely lost because its first-order neuronal cell bodies reside inside this brainstem nucleus?",
+    "options": [
+      "Cutaneous sensation behind the ear pinna and over the upper neck",
+      "Intracranial pain perception arising from the ipsilateral dural arteries and meninges",
+      "Pain and temperature sensation from the ipsilateral forehead, cheek, and chin",
+      "Proprioceptive sensation from the ipsilateral muscles of mastication and jaw",
+      "Crude touch sensation relayed through the ipsilateral main sensory trigeminal nucleus"
+    ],
+    "correctIndex": 3,
+    "explanation": "In the trigeminal pathway, the Gasserian ganglion houses first-order neurons for pain, temperature, and crude touch, whereas the mesencephalic nucleus in the pons uniquely contains the first-order neurons for facial and masticatory proprioception."
+  },
+  {
+    "id": 34,
+    "difficulty": "Hard",
+    "lesson": "Sensory Lemnisci",
+    "page": 37,
+    "stem": "A small vascular lesion in the right dorsolateral pons selectively interrupts the right trigeminal lemniscus while sparing the adjacent medial and spinal lemnisci. Which sensory deficit will appear in this patient?",
+    "options": [
+      "Loss of pain, temperature, and touch sensation over the left face",
+      "Loss of pain and temperature sensation over the right side of the face",
+      "Complete deafness in the left ear due to disrupted cochlear projections",
+      "Loss of vibration and conscious proprioception in the left upper and lower limbs",
+      "Loss of pain and temperature sensation over the left trunk and limbs"
+    ],
+    "correctIndex": 0,
+    "explanation": "Sensory lemnisci are crossed second-order axons ascending in the brainstem. The right trigeminal lemniscus carries crossed fibers from the left main sensory and spinal trigeminal nuclei to the right PVMNT, so damaging it causes contralateral (left) facial sensory loss."
+  },
+  {
+    "id": 35,
+    "difficulty": "Very Hard",
+    "lesson": "Sensory Disturbances: Tabes Dorsalis",
+    "page": 38,
+    "stem": "A 53-year-old man with untreated syphilis reports that he loses balance and falls into the sink whenever he closes his eyes to wash his face. Examination shows a high-stepping stamping gait, hypotonic muscles, painless foot ulcers, urinary dribbling from a distended bladder, and pupils that constrict during near focus but not to light. Which structure is primarily degenerated in this condition?",
+    "options": [
+      "Anterior horn alpha motor neurons innervating distal lower-limb skeletal muscles",
+      "Dorsal root sensory fibers located central to the dorsal root ganglia",
+      "Crossing spinothalamic axons located anterior to the cervical central canal",
+      "Ventral spinocerebellar axons ascending through the superior cerebellar peduncles",
+      "Thalamogeniculate arterial branches supplying the posterolateral ventral thalamic nucleus"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tabes dorsalis is caused by syphilitic degeneration of dorsal root fibers central to the dorsal root ganglia. Destroying all incoming sensory afferents abolishes proprioception (causing Romberg sign and stamping gait) as well as superficial, deep, and visceral reflexes."
+  },
+  {
+    "id": 36,
+    "difficulty": "Hard",
+    "lesson": "Sensory Disturbances: Syringomyelia",
+    "page": 39,
+    "stem": "A 34-year-old man develops painless burns on both hands while cooking, yet he can still button his shirt and identify coins in his pockets with his eyes closed. Examination confirms bilateral loss of pain, temperature, and crude touch over his shoulders, arms, and upper chest. Which spinal cord structure is compressed by the underlying lesion?",
+    "options": [
+      "Descending raphe-spinal analgesia fibers terminating in the lumbar dorsal horns",
+      "Uncrossed dorsal spinocerebellar fibers in the lateral white columns bilaterally",
+      "Crossing lateral and ventral spinothalamic fibers anterior to the central canal",
+      "Ascending fasciculus cuneatus fibers in the dorsal columns of the cervical cord",
+      "Ipsilateral dorsal root ganglia supplying the cervical and upper thoracic dermatomes"
+    ],
+    "correctIndex": 2,
+    "explanation": "Cystic dilatation of the central canal in the cervical and upper thoracic cord (syringomyelia) compresses the crossing fibers of the lateral and ventral spinothalamic tracts, producing bilateral jacket-like loss of pain, temperature, and crude touch while sparing dorsal column fine touch and proprioception."
+  },
+  {
+    "id": 37,
+    "difficulty": "Very Hard",
+    "lesson": "Sensory Disturbances: Brown-Sequard Syndrome",
+    "page": 39,
+    "stem": "A 27-year-old man sustains a penetrating knife wound that cleanly transects the right half of his spinal cord at the T10 level. Three weeks later, which combination of sensory findings is expected on neurological examination?",
+    "options": [
+      "Ipsilateral pain loss below T10, contralateral vibration loss below T10, and bilateral anesthesia at T10",
+      "Bilateral pain loss below T10, ipsilateral proprioceptive loss above T10, and contralateral anesthesia at T10",
+      "Contralateral vibration loss below T10, ipsilateral crude touch loss below T10, and contralateral hyperalgesia above T10",
+      "Ipsilateral loss of all sensations below T10 with preserved pain and temperature at T10",
+      "Contralateral pain loss below T10, ipsilateral vibration loss below T10, and ipsilateral hyperalgesia above T10"
+    ],
+    "correctIndex": 4,
+    "explanation": "Hemisection of the spinal cord (Brown-Sequard syndrome) causes ipsilateral loss of all sensations at the lesion level, ipsilateral secondary hyperalgesia just above the lesion, and below the lesion produces ipsilateral dorsal column loss (vibration/proprioception) with contralateral spinothalamic loss (pain/temperature/crude touch)."
+  },
+  {
+    "id": 38,
+    "difficulty": "Hard",
+    "lesson": "Sensory Disturbances: Thalamic Syndrome",
+    "page": 40,
+    "stem": "Four weeks after a stroke, a 66-year-old man has persistent loss of fine touch and joint position sense across his left trunk and limbs, while facial sensation remains nearly intact. Pinprick or extreme cold on his left arm requires a strong stimulus to be felt, but then triggers poorly localized, agonizing pain accompanied by intense emotional distress. Occlusion of which artery best explains this syndrome?",
+    "options": [
+      "Middle meningeal artery supplying the dural coverings over the parietal cortex",
+      "Thalamogeniculate artery supplying the right posterolateral ventral thalamic nucleus",
+      "Anterior spinal artery supplying the crossing spinothalamic tracts in cervical cord",
+      "Superior cerebellar artery supplying the right superior cerebellar peduncle and pons",
+      "Lenticulostriate artery supplying the posterior limb of the right internal capsule"
+    ],
+    "correctIndex": 1,
+    "explanation": "Occlusion of the thalamogeniculate artery damages PLVNT while largely sparing PVMNT due to its double blood supply, preserving facial sensation. It causes contralateral epicritic sensory loss, sensory ataxia, emotional disturbances, and delayed thalamic hyperpathia to strong protopathic stimuli."
+  },
+  {
+    "id": 39,
+    "difficulty": "Hard",
+    "lesson": "Headache: Low CSF Pressure",
+    "page": 41,
+    "stem": "Two hours after undergoing spinal anesthesia with removal of 20 milliliters of cerebrospinal fluid, a 33-year-old woman develops a severe headache upon sitting upright. Which mechanism produces this headache, and how is it typically relieved?",
+    "options": [
+      "Elevated intracranial pressure compresses dural sinuses, relieved by ordinary oral analgesic drugs",
+      "Spasm of posterior cervical muscles irritates upper cervical roots, relieved by local heat",
+      "Loss of brain buoyancy causes traction on cranial nerve roots, relieved by saline injection",
+      "Systemic absorption of intestinal toxins causes cerebral vasodilatation, relieved by bowel evacuation",
+      "Reflex cerebral vasoconstriction induces cortical ischemia, relieved by early administration of ergometrine"
+    ],
+    "correctIndex": 2,
+    "explanation": "Removing roughly 20 milliliters of cerebrospinal fluid during spinal anesthesia reduces brain flotation, causing downward traction on pain-sensitive cranial nerve roots. The headache resolves within 2 to 3 hours as new cerebrospinal fluid forms or after intrathecal saline injection."
+  },
+  {
+    "id": 40,
+    "difficulty": "Very Hard",
+    "lesson": "Headache: Migraine Pathophysiology",
+    "page": 42,
+    "stem": "A 29-year-old woman experiences 30 minutes of visual and olfactory hallucinations during menstruation, followed by a throbbing unilateral headache lasting 36 hours with nausea and partial visual field loss. Why is ergometrine effective only when administered during the initial 30-minute phase?",
+    "options": [
+      "It blocks peripheral TRPV1 cation channels on meningeal and dural arterial endings",
+      "It directly stimulates periaqueductal gray opiate receptors to block pain signals",
+      "It accelerates cerebrospinal fluid production to restore cranial nerve buoyancy",
+      "It prevents initial reflex vasoconstriction and ischemia before vasodilatation",
+      "It induces rapid receptor adaptation in stretched intracranial sinuses and meninges"
+    ],
+    "correctIndex": 3,
+    "explanation": "In migraine, prolonged tension triggers reflex vasoconstriction and cortical ischemia that produce a 30-minute sensory aura, followed by loss of vascular tone and marked vasodilatation causing the prolonged headache. Early ergometrine prevents the initial vasoconstriction cascade."
+  }
+];
+
+      /**
+       * Dynamic Difficulty Styling Helper (Supports Easy, Medium, Hard/Difficult, Very Hard/Very Difficult, etc.)
+       */
+      function getDifficultyStyle(difficulty) {
+        const norm = String(difficulty || "").trim().toLowerCase();
+        if (norm === "easy") {
+          return {
+            cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200",
+            pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-900",
+            wrongPill: "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-900",
+            pctText: "text-xs font-bold text-emerald-700",
+            barFill: "bg-emerald-500"
+          };
+        }
+        if (norm === "medium" || norm === "moderate") {
+          return {
+            cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200",
+            pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-900",
+            wrongPill: "px-2.5 py-1 rounded-md text-xs font-bold bg-sky-100 text-sky-900",
+            pctText: "text-xs font-bold text-sky-700",
+            barFill: "bg-sky-500"
+          };
+        }
+        if (norm === "very hard" || norm === "very difficult") {
+          return {
+            cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200",
+            pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-900",
+            wrongPill: "px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-900",
+            pctText: "text-xs font-bold text-purple-700",
+            barFill: "bg-purple-600"
+          };
+        }
+        if (norm === "hard" || norm === "difficult") {
+          return {
+            cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200",
+            pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900",
+            wrongPill: "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900",
+            pctText: "text-xs font-bold text-amber-700",
+            barFill: "bg-amber-500"
+          };
+        }
+        return {
+          cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200",
+          pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-900",
+          wrongPill: "px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-900",
+          pctText: "text-xs font-bold text-indigo-700",
+          barFill: "bg-indigo-600"
+        };
+      }
+
+      function getQuestionTopic(q) {
+        return q.lesson || q.topic || "";
+      }
+
+      function getQuestionCorrectIndex(q) {
+        return typeof q.correctIndex === "number" ? q.correctIndex : q.correct;
+      }
+
+      function formatPageLabel(page) {
+        if (typeof page === "number") {
+          return SOURCE_LABEL + " • Page " + page;
+        }
+        return String(page);
+      }
+
+      function buildHeaderSubtitle() {
+        const total = QUESTIONS.length;
+        const diffCounts = new Map();
+        QUESTIONS.forEach((q) => {
+          const d = q.difficulty || "Standard";
+          diffCounts.set(d, (diffCounts.get(d) || 0) + 1);
+        });
+        const parts = [];
+        diffCounts.forEach((count, label) => {
+          parts.push(count + " " + label);
+        });
+        return "Source: " + SOURCE_LABEL + " • " + total + " Questions" + (parts.length ? " (" + parts.join(", ") + ")" : "");
+      }
+
+      function createDefaultState() {
+        return {
+          selectedAnswers: Array(QUESTIONS.length).fill(null),
+          submitted: Array(QUESTIONS.length).fill(false),
+          currentIndex: 0,
+          score: 0,
+          completed: false,
+          isNavigatorOpen: false
+        };
+      }
+
+      let state = createDefaultState();
+      let storageAvailable = true;
+
+      /**
+       * DOM Element References
+       */
+      const els = {
+        headerSubtitle: document.getElementById("headerSubtitle"),
+        headerStatsGroup: document.getElementById("headerStatsGroup"),
+        questionPositionPill: document.getElementById("questionPositionPill"),
+        submittedCountPill: document.getElementById("submittedCountPill"),
+        headerProgressTrack: document.getElementById("headerProgressTrack"),
+        headerProgressFill: document.getElementById("headerProgressFill"),
+
+        storageErrorBanner: document.getElementById("storageErrorBanner"),
+        storageErrorText: document.getElementById("storageErrorText"),
+        resumeBanner: document.getElementById("resumeBanner"),
+        resumeText: document.getElementById("resumeText"),
+        resumeBtn: document.getElementById("resumeBtn"),
+        dismissResumeBtn: document.getElementById("dismissResumeBtn"),
+
+        examView: document.getElementById("examView"),
+        toggleNavigatorBtn: document.getElementById("toggleNavigatorBtn"),
+        toggleNavigatorLabel: document.getElementById("toggleNavigatorLabel"),
+        viewResultsHeaderBtn: document.getElementById("viewResultsHeaderBtn"),
+        topResetBtn: document.getElementById("topResetBtn"),
+        navigatorDrawer: document.getElementById("navigatorDrawer"),
+        navigatorHeading: document.getElementById("navigatorHeading"),
+        navigatorGrid: document.getElementById("navigatorGrid"),
+
+        cardNumberBadge: document.getElementById("cardNumberBadge"),
+        cardDifficultyBadge: document.getElementById("cardDifficultyBadge"),
+        cardTopicBadge: document.getElementById("cardTopicBadge"),
+        cardLockStatusBadge: document.getElementById("cardLockStatusBadge"),
+        questionStemText: document.getElementById("questionStemText"),
+        optionsList: document.getElementById("optionsList"),
+        selectionHintText: document.getElementById("selectionHintText"),
+
+        feedbackContainer: document.getElementById("feedbackContainer"),
+        feedbackBanner: document.getElementById("feedbackBanner"),
+        feedbackBannerIcon: document.getElementById("feedbackBannerIcon"),
+        feedbackBannerTitle: document.getElementById("feedbackBannerTitle"),
+        feedbackBannerSub: document.getElementById("feedbackBannerSub"),
+        feedbackPageBadge: document.getElementById("feedbackPageBadge"),
+        explanationCorrectAnswer: document.getElementById("explanationCorrectAnswer"),
+        explanationPagePill: document.getElementById("explanationPagePill"),
+        explanationBodyText: document.getElementById("explanationBodyText"),
+
+        prevQuestionBtn: document.getElementById("prevQuestionBtn"),
+        submitAnswerBtn: document.getElementById("submitAnswerBtn"),
+        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+        finishScoreBtn: document.getElementById("finishScoreBtn"),
+
+        resultsView: document.getElementById("resultsView"),
+        finalScoreHeadline: document.getElementById("finalScoreHeadline"),
+        finalPercentageBadge: document.getElementById("finalPercentageBadge"),
+        finalPerformanceNote: document.getElementById("finalPerformanceNote"),
+        breakdownCardsGrid: document.getElementById("breakdownCardsGrid"),
+        topicBreakdownGrid: document.getElementById("topicBreakdownGrid"),
+        wrongCountHeading: document.getElementById("wrongCountHeading"),
+        wrongReviewCards: document.getElementById("wrongReviewCards"),
+        backToQuestionsBtn: document.getElementById("backToQuestionsBtn"),
+        retakeExamBtn: document.getElementById("retakeExamBtn"),
+
+        customModal: document.getElementById("customModal"),
+        customModalTitle: document.getElementById("customModalTitle"),
+        customModalBody: document.getElementById("customModalBody"),
+        customModalActions: document.getElementById("customModalActions")
+      };
+
+      function showStorageError(detail) {
+        storageAvailable = false;
+        if (detail) {
+          els.storageErrorText.innerHTML =
+            "<strong>Storage Warning:</strong> Unable to save or restore progress (" +
+            escapeHtml(detail) +
+            "). Your progress will not persist if you close this tab.";
+        }
+        els.storageErrorBanner.classList.remove("hidden");
+      }
+
+      function computeScore(selectedAnswers, submitted) {
+        let total = 0;
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          if (submitted[i] && selectedAnswers[i] === getQuestionCorrectIndex(QUESTIONS[i])) {
+            total++;
+          }
+        }
+        return total;
+      }
+
+      /**
+       * Save Current State to localStorage (wrapped in try/catch)
+       */
+      function saveStateToStorage() {
+        try {
+          state.score = computeScore(state.selectedAnswers, state.submitted);
+          const payload = {
+            selectedAnswers: state.selectedAnswers,
+            submitted: state.submitted,
+            currentIndex: state.currentIndex,
+            score: state.score,
+            completed: state.completed,
+            savedAt: new Date().toISOString()
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          showStorageError(err && err.message ? err.message : "localStorage write failed");
+        }
+      }
+
+      /**
+       * Load Saved State from localStorage (wrapped in try/catch)
+       */
+      function loadStateFromStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (
+            !parsed ||
+            !Array.isArray(parsed.selectedAnswers) ||
+            !Array.isArray(parsed.submitted) ||
+            parsed.selectedAnswers.length !== QUESTIONS.length ||
+            parsed.submitted.length !== QUESTIONS.length
+          ) {
+            return null;
+          }
+          const idx =
+            typeof parsed.currentIndex === "number" &&
+            parsed.currentIndex >= 0 &&
+            parsed.currentIndex < QUESTIONS.length
+              ? parsed.currentIndex
+              : 0;
+          const score = computeScore(parsed.selectedAnswers, parsed.submitted);
+          return {
+            selectedAnswers: parsed.selectedAnswers,
+            submitted: parsed.submitted,
+            currentIndex: idx,
+            score: score,
+            completed: Boolean(parsed.completed),
+            isNavigatorOpen: false
+          };
+        } catch (err) {
+          showStorageError(err && err.message ? err.message : "localStorage read failed");
+          return null;
+        }
+      }
+
+      function clearSavedStorage() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          showStorageError(err && err.message ? err.message : "localStorage clear failed");
+        }
+      }
+
+      /**
+       * Render Active Question View
+       */
+      function renderCurrentQuestion() {
+        const total = QUESTIONS.length;
+        const idx = state.currentIndex;
+        const q = QUESTIONS[idx];
+        const correctIdx = getQuestionCorrectIndex(q);
+        const submittedTotal = state.submitted.filter(Boolean).length;
+        const allSubmitted = submittedTotal === total;
+        const selectedIdx = state.selectedAnswers[idx];
+        const hasSelection = typeof selectedIdx === "number";
+        const isLocked = Boolean(state.submitted[idx]);
+        const diffStyle = getDifficultyStyle(q.difficulty);
+        const topicText = getQuestionTopic(q);
+        const pageLabel = formatPageLabel(q.page);
+
+        // Header Progress Indicators
+        els.headerSubtitle.textContent = buildHeaderSubtitle();
+        els.questionPositionPill.textContent = `Question ${idx + 1} of ${total}`;
+        els.submittedCountPill.textContent = `${submittedTotal} / ${total} Answered`;
+        els.headerProgressFill.style.width = `${((idx + 1) / total) * 100}%`;
+
+        els.toggleNavigatorLabel.textContent = state.isNavigatorOpen
+          ? `Hide Grid (1–${total})`
+          : `Question Grid (1–${total})`;
+        els.navigatorHeading.textContent = `Jump to Question (1–${total})`;
+
+        if (allSubmitted) {
+          els.viewResultsHeaderBtn.classList.remove("hidden");
+        } else {
+          els.viewResultsHeaderBtn.classList.add("hidden");
+        }
+
+        // Card Header Badges
+        els.cardNumberBadge.textContent = `Question ${q.id} of ${total}`;
+        els.cardDifficultyBadge.textContent = q.difficulty;
+        els.cardDifficultyBadge.className = diffStyle.cardBadge;
+
+        if (topicText) {
+          els.cardTopicBadge.textContent = topicText;
+          els.cardTopicBadge.classList.remove("hidden");
+        } else {
+          els.cardTopicBadge.classList.add("hidden");
+        }
+
+        if (isLocked) {
+          const isCorrect = selectedIdx === correctIdx;
+          els.cardLockStatusBadge.textContent = isCorrect ? "Locked • Correct" : "Locked • Incorrect";
+          els.cardLockStatusBadge.className = isCorrect
+            ? "text-xs font-bold text-emerald-700"
+            : "text-xs font-bold text-rose-700";
+        } else if (hasSelection) {
+          els.cardLockStatusBadge.textContent = `Option ${LETTERS[selectedIdx]} selected (Unlocked)`;
+          els.cardLockStatusBadge.className = "text-xs font-semibold text-blue-700";
+        } else {
+          els.cardLockStatusBadge.textContent = "Select an option below";
+          els.cardLockStatusBadge.className = "text-xs font-medium text-slate-500";
+        }
+
+        // Render Question Stem
+        els.questionStemText.textContent = q.stem;
+
+        // Render Option Buttons
+        els.optionsList.innerHTML = "";
+        q.options.forEach((optText, optIdx) => {
+          const letter = LETTERS[optIdx] || String(optIdx + 1);
+          const isSelected = selectedIdx === optIdx;
+          const isCorrectOpt = correctIdx === optIdx;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = isLocked;
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+          let cardClass = "option-btn w-full text-left p-4 rounded-xl border flex items-start justify-between gap-3 focus:outline-none ";
+          let badgeClass = "w-7 h-7 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ";
+          let statusTagHtml = "";
+
+          if (!isLocked) {
+            if (isSelected) {
+              cardClass += "border-2 border-indigo-600 bg-indigo-50/75 shadow-2xs focus:ring-2 focus:ring-indigo-500";
+              badgeClass += "bg-indigo-600 text-white";
+              statusTagHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 shrink-0">Selected</span>`;
+            } else {
+              cardClass += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500";
+              badgeClass += "bg-slate-100 text-slate-700 border border-slate-200";
+            }
+          } else {
+            btn.classList.add("cursor-default");
+            if (isCorrectOpt) {
+              cardClass += "border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950";
+              badgeClass += "bg-emerald-600 text-white";
+              statusTagHtml = isSelected
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Your Choice</span>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>`;
+            } else if (isSelected && !isCorrectOpt) {
+              cardClass += "border-2 border-rose-500 bg-rose-50/90 text-rose-950";
+              badgeClass += "bg-rose-600 text-white";
+              statusTagHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Choice</span>`;
+            } else {
+              cardClass += "border-slate-200 bg-white/75 text-slate-500";
+              badgeClass += "bg-slate-100 text-slate-500 border border-slate-200";
+            }
+          }
+
+          btn.className = cardClass;
+          btn.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <span class="${badgeClass}">${letter}</span>
+              <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(optText)}</span>
+            </div>
+            ${statusTagHtml}
+          `;
+
+          if (!isLocked) {
+            btn.addEventListener("click", () => {
+              state.selectedAnswers[idx] = optIdx;
+              saveStateToStorage();
+              renderCurrentQuestion();
+            });
+          }
+
+          els.optionsList.appendChild(btn);
+        });
+
+        // Pre-Submission Helper Hint vs Post-Submission Explanation Panel
+        if (!isLocked) {
+          els.feedbackContainer.classList.add("hidden");
+          if (hasSelection) {
+            els.selectionHintText.textContent = `Selected Option ${LETTERS[selectedIdx]} — change freely anytime before pressing "Submit Answer".`;
+            els.selectionHintText.className = "text-indigo-700 font-medium";
+          } else {
+            const lastLetter = LETTERS[q.options.length - 1] || "E";
+            els.selectionHintText.textContent = `Choose an option (A–${lastLetter}), then press Submit Answer to lock and view the explanation.`;
+            els.selectionHintText.className = "text-slate-500";
+          }
+        } else {
+          els.selectionHintText.textContent = "";
+          els.feedbackContainer.classList.remove("hidden");
+
+          const isCorrect = selectedIdx === correctIdx;
+          const correctLetter = LETTERS[correctIdx];
+          const correctOptText = q.options[correctIdx];
+
+          if (isCorrect) {
+            els.feedbackBanner.className = "rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
+            els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0";
+            els.feedbackBannerIcon.innerHTML = `
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            `;
+            els.feedbackBannerTitle.textContent = "Correct";
+            els.feedbackBannerSub.textContent = `Option ${correctLetter} is correct.`;
+          } else {
+            els.feedbackBanner.className = "rounded-xl p-4 border border-rose-300 bg-rose-50 text-rose-950 flex flex-wrap items-center justify-between gap-3";
+            els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0";
+            els.feedbackBannerIcon.innerHTML = `
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            `;
+            els.feedbackBannerTitle.textContent = `Incorrect — Correct Answer: ${correctLetter}`;
+            els.feedbackBannerSub.textContent = `You chose Option ${LETTERS[selectedIdx]}. Review the explanation and source page below.`;
+          }
+
+          els.feedbackPageBadge.textContent = pageLabel;
+          els.explanationCorrectAnswer.textContent = `${correctLetter}) ${correctOptText}`;
+          els.explanationPagePill.textContent = `Source: ${pageLabel}`;
+          els.explanationBodyText.textContent = q.explanation;
+        }
+
+        // Bottom Footer Button Visibility & State
+        els.prevQuestionBtn.disabled = idx === 0;
+
+        if (!isLocked) {
+          els.submitAnswerBtn.classList.remove("hidden");
+          els.submitAnswerBtn.disabled = !hasSelection;
+          els.nextQuestionBtn.classList.add("hidden");
+          els.finishScoreBtn.classList.add("hidden");
+        } else {
+          els.submitAnswerBtn.classList.add("hidden");
+          const isLastQuestion = idx === total - 1;
+          if (isLastQuestion || allSubmitted) {
+            els.finishScoreBtn.classList.remove("hidden");
+            if (!isLastQuestion && allSubmitted) {
+              els.nextQuestionBtn.classList.remove("hidden");
+            } else {
+              els.nextQuestionBtn.classList.add("hidden");
+            }
+          } else {
+            els.finishScoreBtn.classList.add("hidden");
+            els.nextQuestionBtn.classList.remove("hidden");
+          }
+        }
+
+        // Sync Question Grid
+        renderNavigatorGrid();
+      }
+
+      /**
+       * Render Collapsible Navigator Grid
+       */
+      function renderNavigatorGrid() {
+        els.navigatorGrid.innerHTML = "";
+        QUESTIONS.forEach((q, idx) => {
+          const isCurrent = idx === state.currentIndex;
+          const selectedIdx = state.selectedAnswers[idx];
+          const isSubmitted = Boolean(state.submitted[idx]);
+          const correctIdx = getQuestionCorrectIndex(q);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = q.id;
+
+          let classes = "h-9 rounded-lg text-xs font-bold border transition flex items-center justify-center focus:outline-none ";
+          if (isSubmitted) {
+            if (selectedIdx === correctIdx) {
+              classes += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 ";
+            } else {
+              classes += "bg-rose-600 text-white border-rose-600 hover:bg-rose-700 ";
+            }
+          } else if (typeof selectedIdx === "number") {
+            classes += "bg-blue-100 text-blue-900 border-blue-400 hover:bg-blue-200 ";
+          } else {
+            classes += "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 ";
+          }
+
+          if (isCurrent) {
+            classes += "ring-2 ring-slate-900 ring-offset-1 ";
+          }
+
+          btn.className = classes;
+          btn.addEventListener("click", () => {
+            state.currentIndex = idx;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+
+          els.navigatorGrid.appendChild(btn);
+        });
+      }
+
+      /**
+       * Lock & Submit Current Question
+       */
+      function submitCurrentQuestion() {
+        const idx = state.currentIndex;
+        if (state.submitted[idx]) return;
+        if (typeof state.selectedAnswers[idx] !== "number") return;
+
+        state.submitted[idx] = true;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+
+      /**
+       * Request Transition to Final Score Dashboard
+       */
+      function requestFinalDashboard() {
+        const unsubmittedIndices = [];
+        QUESTIONS.forEach((q, idx) => {
+          if (!state.submitted[idx]) {
+            unsubmittedIndices.push(idx);
+          }
+        });
+
+        if (unsubmittedIndices.length > 0) {
+          const firstMissingNum = QUESTIONS[unsubmittedIndices[0]].id;
+          showModal({
+            title: "Unsubmitted Questions Remaining",
+            body: `You have answered ${QUESTIONS.length - unsubmittedIndices.length} of ${QUESTIONS.length} questions (${unsubmittedIndices.length} unsubmitted). Unsubmitted questions are counted as incorrect on the final score dashboard.`,
+            actions: [
+              {
+                label: `Jump to Q${firstMissingNum}`,
+                className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition",
+                onClick: () => {
+                  state.currentIndex = unsubmittedIndices[0];
+                  saveStateToStorage();
+                  renderCurrentQuestion();
+                }
+              },
+              {
+                label: "Keep Reviewing",
+                className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+              },
+              {
+                label: "Finish & View Score",
+                className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition",
+                onClick: showFinalDashboard
+              }
+            ]
+          });
+        } else {
+          showFinalDashboard();
+        }
+      }
+
+      /**
+       * Compute Metrics & Display Final Score Dashboard
+       */
+      function showFinalDashboard() {
+        state.completed = true;
+        saveStateToStorage();
+
+        // Update Header
+        els.headerSubtitle.textContent = "Final Score Report • Difficulty & Topic Mastery Breakdown";
+        els.headerStatsGroup.classList.add("hidden");
+        els.headerProgressTrack.classList.add("hidden");
+
+        // Switch Views
+        els.examView.classList.add("hidden");
+        els.resultsView.classList.remove("hidden");
+
+        let totalCorrect = 0;
+        let totalIncorrect = 0;
+        let totalUnsubmitted = 0;
+
+        const diffStats = new Map();
+        const topicStats = new Map();
+        const missedQuestions = [];
+
+        QUESTIONS.forEach((q, idx) => {
+          const isSub = Boolean(state.submitted[idx]);
+          const sel = state.selectedAnswers[idx];
+          const correctIdx = getQuestionCorrectIndex(q);
+          const isCorrect = isSub && sel === correctIdx;
+
+          if (!isSub) {
+            totalUnsubmitted++;
+            missedQuestions.push({ question: q, index: idx });
+          } else if (isCorrect) {
+            totalCorrect++;
+          } else {
+            totalIncorrect++;
+            missedQuestions.push({ question: q, index: idx });
+          }
+
+          const diffLabel = q.difficulty || "Standard";
+          if (!diffStats.has(diffLabel)) {
+            diffStats.set(diffLabel, { correct: 0, total: 0 });
+          }
+          const ds = diffStats.get(diffLabel);
+          ds.total++;
+          if (isCorrect) ds.correct++;
+
+          const topicLabel = getQuestionTopic(q) || "General";
+          if (!topicStats.has(topicLabel)) {
+            topicStats.set(topicLabel, { correct: 0, total: 0 });
+          }
+          const ts = topicStats.get(topicLabel);
+          ts.total++;
+          if (isCorrect) ts.correct++;
+        });
+
+        const total = QUESTIONS.length;
+        const overallPct = total ? Math.round((totalCorrect / total) * 100) : 0;
+
+        els.finalScoreHeadline.textContent = `${totalCorrect} / ${total}`;
+        els.finalPercentageBadge.textContent = `${overallPct}%`;
+
+        if (overallPct >= 85) {
+          els.finalPerformanceNote.textContent = `Exceptional mastery of ${SUBJECT_NAME} across high-difficulty clinical and experimental problems.`;
+        } else if (overallPct >= 70) {
+          els.finalPerformanceNote.textContent = `Solid command of ${SUBJECT_NAME}. Review the missed questions below to close remaining gaps.`;
+        } else {
+          els.finalPerformanceNote.textContent = "Review each missed question and its source page reference below before retaking the exam.";
+        }
+
+        // Render Dynamic Difficulty Tier Cards + Overall Response Summary Card
+        els.breakdownCardsGrid.innerHTML = "";
+        const colCount = diffStats.size + 1;
+        els.breakdownCardsGrid.className =
+          colCount >= 4
+            ? "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200"
+            : "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200";
+
+        diffStats.forEach((stats, diffLabel) => {
+          const style = getDifficultyStyle(diffLabel);
+          const pct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(diffLabel)}</span>
+              <span class="${style.pillBadge}">${stats.total} Total</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <p class="text-xl font-extrabold text-slate-900">${stats.correct} / ${stats.total}</p>
+              <span class="${style.pctText}">${pct}%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+              <div class="${style.barFill} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          `;
+          els.breakdownCardsGrid.appendChild(card);
+        });
+
+        // Overall Response Summary Card
+        const summaryCard = document.createElement("div");
+        summaryCard.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between";
+        summaryCard.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Response Breakdown</span>
+          <div class="space-y-1.5 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 font-medium">Correct Answers</span>
+              <span class="font-bold text-emerald-700">${totalCorrect}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 font-medium">Incorrect Answers</span>
+              <span class="font-bold text-rose-600">${totalIncorrect}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 font-medium">Unsubmitted</span>
+              <span class="font-bold text-slate-500">${totalUnsubmitted}</span>
+            </div>
+          </div>
+        `;
+        els.breakdownCardsGrid.appendChild(summaryCard);
+
+        els.wrongCountHeading.textContent = missedQuestions.length;
+
+        // Render Topic / Lesson Breakdown Cards
+        els.topicBreakdownGrid.innerHTML = "";
+        topicStats.forEach((stats, topicName) => {
+          if (stats.total === 0) return;
+          const pct = Math.round((stats.correct / stats.total) * 100);
+          const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-teal-500" : "bg-rose-500";
+          const card = document.createElement("div");
+          card.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(topicName)}</span>
+              <span class="text-xs font-extrabold text-slate-900 shrink-0">${stats.correct}/${stats.total} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          `;
+          els.topicBreakdownGrid.appendChild(card);
+        });
+
+        // Render "Questions You Got Wrong" List
+        renderWrongQuestionsList(missedQuestions);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /**
+       * Render Dedicated "Questions You Got Wrong" Review List
+       */
+      function renderWrongQuestionsList(missedQuestions) {
+        els.wrongReviewCards.innerHTML = "";
+
+        if (missedQuestions.length === 0) {
+          els.wrongReviewCards.innerHTML = `
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-2xs">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h4 class="text-xl font-extrabold text-emerald-950">Perfect Score — ${QUESTIONS.length} / ${QUESTIONS.length} (100%)!</h4>
+              <p class="text-sm text-emerald-800 max-w-lg mx-auto">
+                You answered every single question correctly. Click "Return to Questions" above anytime to review all ${QUESTIONS.length} items.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        missedQuestions.forEach((item) => {
+          const q = item.question;
+          const idx = item.index;
+          const isSub = Boolean(state.submitted[idx]);
+          const selIdx = state.selectedAnswers[idx];
+          const correctIdx = getQuestionCorrectIndex(q);
+          const correctLetter = LETTERS[correctIdx];
+          const diffStyle = getDifficultyStyle(q.difficulty);
+          const topicText = getQuestionTopic(q);
+          const pageLabel = formatPageLabel(q.page);
+
+          const statusPillHtml = isSub
+            ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">✕ Incorrect</span>`
+            : `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Unsubmitted</span>`;
+
+          const diffPillHtml = `<span class="${diffStyle.wrongPill}">${escapeHtml(q.difficulty)}</span>`;
+          const topicPillHtml = topicText
+            ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(topicText)}</span>`
+            : "";
+
+          const userWrongRowHtml = isSub && typeof selIdx === "number"
+            ? `
+              <div class="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/90 text-rose-950 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white">${LETTERS[selIdx]}</span>
+                  <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[selIdx])}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Answer</span>
+              </div>
+            `
+            : `
+              <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 text-xs sm:text-sm font-semibold">
+                No answer was submitted for this question.
+              </div>
+            `;
+
+          const correctRowHtml = `
+            <div class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white">${correctLetter}</span>
+                <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[correctIdx])}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>
+            </div>
+          `;
+
+          const card = document.createElement("article");
+          card.className = "bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden";
+          card.innerHTML = `
+            <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Question ${q.id}</span>
+                ${diffPillHtml}
+                ${topicPillHtml}
+              </div>
+              <div>
+                ${statusPillHtml}
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-7">
+              <p class="text-base text-slate-900 font-medium leading-relaxed mb-5">${escapeHtml(q.stem)}</p>
+
+              <div class="space-y-2.5 mb-5">
+                ${userWrongRowHtml}
+                ${correctRowHtml}
+              </div>
+
+              <!-- Explanation & Page Reference -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-sm">
+                <p class="text-slate-700 leading-relaxed flex-1">
+                  <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(q.explanation)}
+                </p>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shrink-0 self-start">
+                  ${escapeHtml(pageLabel)}
+                </span>
+              </div>
+            </div>
+          `;
+
+          els.wrongReviewCards.appendChild(card);
+        });
+      }
+
+      /**
+       * Return from Results Dashboard to Single-Question Review
+       */
+      function returnToQuestionView() {
+        state.completed = false;
+        saveStateToStorage();
+
+        els.headerSubtitle.textContent = buildHeaderSubtitle();
+        els.headerStatsGroup.classList.remove("hidden");
+        els.headerProgressTrack.classList.remove("hidden");
+
+        els.resultsView.classList.add("hidden");
+        els.examView.classList.remove("hidden");
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /**
+       * Reset Exam State & Clear localStorage
+       */
+      function resetExamCompletely() {
+        clearSavedStorage();
+        const navWasOpen = state.isNavigatorOpen;
+        state = createDefaultState();
+        state.isNavigatorOpen = navWasOpen;
+
+        els.resumeBanner.classList.add("hidden");
+        els.headerSubtitle.textContent = buildHeaderSubtitle();
+        els.headerStatsGroup.classList.remove("hidden");
+        els.headerProgressTrack.classList.remove("hidden");
+
+        els.resultsView.classList.add("hidden");
+        els.examView.classList.remove("hidden");
+
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /**
+       * Custom Modal Dialog (No browser alert/confirm)
+       */
+      function showModal({ title, body, actions }) {
+        els.customModalTitle.textContent = title;
+        els.customModalBody.textContent = body;
+        els.customModalActions.innerHTML = "";
+
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = act.label;
+          btn.className = act.className;
+          btn.addEventListener("click", () => {
+            hideModal();
+            if (act.onClick) act.onClick();
+          });
+          els.customModalActions.appendChild(btn);
+        });
+
+        els.customModal.classList.remove("hidden");
+      }
+
+      function hideModal() {
+        els.customModal.classList.add("hidden");
+      }
+
+      /**
+       * Escape HTML Entities Safely
+       */
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /**
+       * Event Listeners
+       */
+      els.toggleNavigatorBtn.addEventListener("click", () => {
+        state.isNavigatorOpen = !state.isNavigatorOpen;
+        els.toggleNavigatorBtn.setAttribute("aria-expanded", String(state.isNavigatorOpen));
+        if (state.isNavigatorOpen) {
+          els.navigatorDrawer.classList.remove("hidden");
+          els.toggleNavigatorLabel.textContent = `Hide Grid (1–${QUESTIONS.length})`;
+        } else {
+          els.navigatorDrawer.classList.add("hidden");
+          els.toggleNavigatorLabel.textContent = `Question Grid (1–${QUESTIONS.length})`;
+        }
+      });
+
+      els.prevQuestionBtn.addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        }
+      });
+
+      els.submitAnswerBtn.addEventListener("click", submitCurrentQuestion);
+
+      els.nextQuestionBtn.addEventListener("click", () => {
+        if (state.currentIndex < QUESTIONS.length - 1) {
+          state.currentIndex++;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        }
+      });
+
+      els.finishScoreBtn.addEventListener("click", requestFinalDashboard);
+      els.viewResultsHeaderBtn.addEventListener("click", showFinalDashboard);
+      els.backToQuestionsBtn.addEventListener("click", returnToQuestionView);
+
+      els.topResetBtn.addEventListener("click", () => {
+        showModal({
+          title: "Restart Exam?",
+          body: "This will permanently delete all saved progress, selected answers, and locked results from your browser and restart from Question 1.",
+          actions: [
+            {
+              label: "Cancel",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Yes, Delete & Restart",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition",
+              onClick: resetExamCompletely
+            }
+          ]
+        });
+      });
+
+      els.retakeExamBtn.addEventListener("click", () => {
+        showModal({
+          title: "Retake Exam from Question 1?",
+          body: `Your previous score and saved answers will be cleared so you can take the full ${QUESTIONS.length}-question exam fresh.`,
+          actions: [
+            {
+              label: "Cancel",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Retake Exam",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition",
+              onClick: resetExamCompletely
+            }
+          ]
+        });
+      });
+
+      els.customModal.addEventListener("click", (e) => {
+        if (e.target === els.customModal) hideModal();
+      });
+
+      /**
+       * Keyboard Shortcuts
+       */
+      document.addEventListener("keydown", (e) => {
+        if (!els.customModal.classList.contains("hidden")) {
+          if (e.key === "Escape") hideModal();
+          return;
+        }
+        if (state.completed) return;
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+        const idx = state.currentIndex;
+        const q = QUESTIONS[idx];
+        const isLocked = Boolean(state.submitted[idx]);
+        const key = e.key.toUpperCase();
+
+        if (!isLocked) {
+          const letterIdx = LETTERS.indexOf(key);
+          if (letterIdx !== -1 && letterIdx < q.options.length) {
+            state.selectedAnswers[idx] = letterIdx;
+            saveStateToStorage();
+            renderCurrentQuestion();
+            return;
+          }
+          const num = Number(e.key);
+          if (num >= 1 && num <= q.options.length) {
+            state.selectedAnswers[idx] = num - 1;
+            saveStateToStorage();
+            renderCurrentQuestion();
+            return;
+          }
+        }
+
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (!isLocked && typeof state.selectedAnswers[idx] === "number") {
+            submitCurrentQuestion();
+          } else if (isLocked) {
+            const allSubmitted = state.submitted.filter(Boolean).length === QUESTIONS.length;
+            if (idx === QUESTIONS.length - 1 || allSubmitted) {
+              requestFinalDashboard();
+            } else {
+              state.currentIndex++;
+              saveStateToStorage();
+              renderCurrentQuestion();
+            }
+          }
+        } else if (e.key === "ArrowRight" && idx < QUESTIONS.length - 1) {
+          state.currentIndex++;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        } else if (e.key === "ArrowLeft" && idx > 0) {
+          state.currentIndex--;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        }
+      });
+
+      // Initialize Application & Check Saved Progress
+      const saved = loadStateFromStorage();
+      if (saved) {
+        const hasActivity =
+          saved.submitted.some(Boolean) ||
+          saved.selectedAnswers.some((v) => v !== null) ||
+          saved.currentIndex > 0 ||
+          saved.completed;
+
+        state = saved;
+
+        if (hasActivity) {
+          const answeredCount = saved.submitted.filter(Boolean).length;
+          els.resumeText.innerHTML =
+            "<strong>Saved progress restored:</strong> Stopped at Question " +
+            (saved.currentIndex + 1) +
+            " of " +
+            QUESTIONS.length +
+            " • Answered: " +
+            answeredCount +
+            "/" +
+            QUESTIONS.length +
+            " • Score: " +
+            saved.score;
+          els.resumeBanner.classList.remove("hidden");
+
+          els.resumeBtn.addEventListener("click", () => {
+            state.completed = false;
+            state.currentIndex = saved.currentIndex;
+            els.resumeBanner.classList.add("hidden");
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+
+          els.dismissResumeBtn.addEventListener("click", () => {
+            els.resumeBanner.classList.add("hidden");
+          });
+        }
+      } else if (storageAvailable) {
+        try {
+          window.localStorage.setItem("__sensory_test__", "1");
+          window.localStorage.removeItem("__sensory_test__");
+        } catch (err) {
+          showStorageError(err && err.message ? err.message : "localStorage test write failed");
+        }
+      }
+
+      if (state.completed) {
+        showFinalDashboard();
+      } else {
+        renderCurrentQuestion();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physiology of the Eye — Interactive USMLE-Style Exam</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-btn {
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:not(:disabled):active {
+      transform: scale(0.996);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-950">
+
+  <!-- ==================== STICKY TOP EXAM HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-snug">
+              Physiology of the Eye — Interactive Exam
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400">
+              45 USMLE-Style Single-Best-Answer Questions • 11 Medium, 18 Hard &amp; 16 Very Hard Questions
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Progress Pills (Exam Mode) -->
+        <div id="headerStatsGroup" class="flex flex-wrap items-center justify-between lg:justify-end gap-2 pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-800 shrink-0">
+          <span id="questionPositionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300">
+            Question 1 of 45
+          </span>
+          <span id="submittedCountPill" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-700/60 text-xs font-semibold text-indigo-200">
+            0 / 45 Answered
+          </span>
+          <span id="runningScorePill" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-700/60 text-xs font-semibold text-emerald-300">
+            Score: 0 / 0
+          </span>
+        </div>
+      </div>
+
+      <!-- Continuous Progress Bar -->
+      <div id="headerProgressTrack" class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="headerProgressFill" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 2.2222%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+    <!-- Storage Error Banner (Shown if localStorage read/write fails) -->
+    <div id="storageErrorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-950 flex items-center gap-3 shadow-2xs animate-reveal">
+      <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <span id="storageErrorText" class="text-xs sm:text-sm font-semibold">
+        Warning: Unable to access browser storage. Your exam progress cannot be saved automatically.
+      </span>
+    </div>
+
+    <!-- Resume Progress Banner (Shown when saved progress is detected) -->
+    <div id="resumeBanner" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/95 px-4 py-3.5 text-indigo-950 flex flex-wrap items-center justify-between gap-3 shadow-2xs animate-reveal">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div id="resumeBannerText" class="text-xs sm:text-sm"></div>
+      </div>
+      <button
+        id="resumeJumpBtn"
+        type="button"
+        class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+        Resume Where You Stopped
+      </button>
+    </div>
+
+    <!-- ==================== 1. SINGLE-QUESTION EXAM VIEW ==================== -->
+    <section id="examView" class="space-y-5">
+
+      <!-- Top Utility Toolbar: Question Grid Toggle, Shortcuts & Restart Exam -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="toggleNavigatorBtn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span id="toggleNavigatorLabel">Question Grid (1–45)</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            Keys:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">A–E</kbd> /
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">1–5</kbd> select •
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">Enter</kbd> submit/next
+          </span>
+
+          <button
+            id="viewResultsHeaderBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            View Results
+          </button>
+
+          <button
+            id="topResetBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator Grid -->
+      <div id="navigatorDrawer" class="hidden bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 id="navigatorDrawerTitle" class="text-sm font-bold text-slate-800">Jump to Question (1–45)</h2>
+          <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Unanswered
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> Selected
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Locked Correct
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Locked Wrong
+            </span>
+          </div>
+        </div>
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Top Metadata Bar -->
+        <div class="bg-slate-50/90 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cardNumberBadge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Question 1 of 45
+            </span>
+            <span id="cardDifficultyBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold">
+              Medium
+            </span>
+            <span id="cardTopicBadge" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+              Physics of Light
+            </span>
+          </div>
+
+          <div id="cardLockStatusBadge" class="text-xs font-medium text-slate-500">
+            Select an option below
+          </div>
+        </div>
+
+        <!-- Question Stem & Interactive Options Body -->
+        <div class="p-5 sm:p-8">
+          <p id="questionStemText" class="text-base sm:text-[17px] text-slate-900 font-medium leading-relaxed mb-6"></p>
+
+          <!-- Options List (A–E) -->
+          <div id="optionsList" class="space-y-3" role="radiogroup" aria-labelledby="questionStemText"></div>
+
+          <!-- Pre-Submission Helper Prompt -->
+          <div id="selectionHintBar" class="mt-4 min-h-[22px] flex items-center justify-between text-xs">
+            <span id="selectionHintText" class="text-slate-500"></span>
+          </div>
+
+          <!-- Post-Submission Immediate Feedback & Explanation Panel -->
+          <div id="feedbackContainer" class="hidden mt-6 space-y-4 animate-reveal">
+            <!-- Correct / Incorrect Status Banner -->
+            <div id="feedbackBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="feedbackBannerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+                <div>
+                  <p id="feedbackBannerTitle" class="text-sm sm:text-base font-bold"></p>
+                  <p id="feedbackBannerSub" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+              </div>
+              <span id="feedbackPageBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-800 border border-slate-300/80 shrink-0 shadow-2xs">
+              </span>
+            </div>
+
+            <!-- Detailed Explanation Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">
+                  Correct Answer: <span id="explanationCorrectAnswer" class="text-emerald-700"></span>
+                </p>
+                <span id="explanationPagePill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold">
+                </span>
+              </div>
+              <p id="explanationBodyText" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bottom Navigation & Action Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-7 py-4 flex items-center justify-between gap-3">
+          <button
+            id="prevQuestionBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Submit Answer Button -->
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-2xs transition"
+            >
+              Submit Answer
+            </button>
+
+            <!-- Next Question Button -->
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-2xs transition"
+            >
+              Next Question →
+            </button>
+
+            <!-- Finish & View Score Button -->
+            <button
+              id="finishScoreBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs transition"
+            >
+              Finish &amp; View Score →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. FINAL SCORE DASHBOARD VIEW ==================== -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Top Score Banner Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-6 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-2.5">
+              Final Exam Score Report
+            </span>
+            <div class="flex items-baseline gap-3.5">
+              <h2 id="finalScoreHeadline" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                0 / 45
+              </h2>
+              <span id="finalPercentageBadge" class="px-3 py-1 rounded-full bg-white/10 text-teal-300 text-base sm:text-lg font-bold">
+                0%
+              </span>
+            </div>
+            <p id="finalPerformanceNote" class="text-sm text-slate-300 mt-2">
+              Performance breakdown across difficulty tiers and all Ocular Physiology lessons.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              id="backToQuestionsBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            >
+              ← Return to Questions
+            </button>
+            <button
+              id="retakeExamBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition"
+            >
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Difficulty Breakdown & Response Summary -->
+        <div id="difficultyBreakdownGrid" class="p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200">
+        </div>
+
+        <!-- Lesson Breakdown Across All Modules -->
+        <div class="p-5 sm:p-7 bg-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3.5">Lesson Breakdown</h3>
+          <div id="topicBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Questions You Got Wrong Dedicated Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">
+            Questions You Got Wrong (<span id="wrongCountHeading">0</span>)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Every missed or unsubmitted item listed in numerical order with your choice, correct answer, and source page reference.
+          </p>
+        </div>
+      </div>
+
+      <div id="wrongReviewCards" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (No browser alert/confirm) ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-reveal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="customModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="customModalBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="customModalActions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT QUESTION BANK & APP CONTROLLER ==================== -->
+  <script>
+    const STORAGE_KEY = "eye_exam_v1";
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    const DIFFICULTY_STYLES = {
+      "Medium": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-900",
+        pctText: "text-xs font-bold text-sky-700",
+        barColor: "bg-sky-500"
+      },
+      "Hard": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900",
+        pctText: "text-xs font-bold text-amber-700",
+        barColor: "bg-amber-500"
+      },
+      "Very Hard": {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-900",
+        pctText: "text-xs font-bold text-purple-700",
+        barColor: "bg-purple-600"
+      }
+    };
+
+    const LESSONS_ORDER = [
+      "Physics of Light",
+      "Physics of Light & Reduced Eye",
+      "Physics of Light & Cornea",
+      "The Cornea",
+      "The Aqueous Humor",
+      "Intraocular Pressure & Glaucoma",
+      "Crystalline Lens & Cataract",
+      "Vitreous Humor & Choroid",
+      "The Iris",
+      "Errors of Refraction",
+      "The Retina: Receptors & Landmarks",
+      "The Retina: Duplicity & Purkinje Shift",
+      "The Retina & Binocular Vision",
+      "Photoreceptor Potential",
+      "Retinal Light Changes & ERG",
+      "Retinal Adaptation",
+      "Color Vision",
+      "Color Blindness",
+      "After-Image Phenomena",
+      "Visual Field",
+      "Visual Field & Retina",
+      "Binocular Vision",
+      "Visual Pathway",
+      "Visual Pathway & Cortex",
+      "Visual Pathway Lesions"
+];
+
+    /**
+     * VERBATIM QUESTION BANK
+     */
+    const QUESTIONS = [
+  {
+    "id": 1,
+    "lesson": "Physics of Light",
+    "difficulty": "Medium",
+    "page": "Page 143 (PDF p. 1)",
+    "stem": "A beam of light travels through air and strikes the surface of a transparent medium at an angle of 90 degrees to the surface plane. Measurements show that the speed of light inside this medium is three-quarters of its velocity in air. What happens to the beam as it enters this medium?",
+    "options": [
+      "It bends away from the normal with a refractive index of 1.50",
+      "It passes straight without bending at a refractive index of 1.33",
+      "It reflects completely off the surface at a refractive index of 1.33",
+      "It bends toward the normal with a refractive index of 0.75",
+      "It scatters into heat energy at a refractive index of 0.75"
+    ],
+    "correct": 1,
+    "explanation": "When light strikes a transparent surface perpendicularly (at 90 degrees), no refraction occurs regardless of the medium. The refractive index equals the velocity of light in air divided by its velocity in the medium (1 / 0.75 = 1.33)."
+  },
+  {
+    "id": 2,
+    "lesson": "Physics of Light & Reduced Eye",
+    "difficulty": "Hard",
+    "page": "Page 144 (PDF p. 2)",
+    "stem": "Using the reduced eye model with a single refractive surface located 17 mm in front of the retina, a student views a vertical post standing 3.4 meters away from the nodal point. If the retinal image formed on the fovea centralis measures 5 mm in height, how tall is the actual post?",
+    "options": [
+      "2.0 meters tall",
+      "1.5 meters tall",
+      "0.5 meters tall",
+      "2.5 meters tall",
+      "1.0 meter tall"
+    ],
+    "correct": 4,
+    "explanation": "According to the reduced eye proportion AB / ab = S / s, object height AB equals (5 mm × 3400 mm) / 17 mm = 1000 mm, which is 1.0 meter. The reduced eye collapses all refractive media into one 59-diopter lens situated 17 mm ahead of the retina."
+  },
+  {
+    "id": 3,
+    "lesson": "Physics of Light & Cornea",
+    "difficulty": "Very Hard",
+    "page": "Pages 144–145 (PDF pp. 2–3)",
+    "stem": "A diver opens his eyes underwater where the surrounding fluid has a refractive index of 1.33, identical to that of the aqueous humor. Although his crystalline lens retains its normal refractive index of 1.40, his underwater vision becomes severely blurred. Which optical change directly explains this loss of focusing power?",
+    "options": [
+      "Shift of the visual axis away from the center of the fovea centralis",
+      "Reversal of light direction across the posterior surface of the lens",
+      "Increase in corneal curvature caused by external hydrostatic pressure",
+      "Equalization of refractive indices between the lens and vitreous body",
+      "Loss of the refractive index jump at the anterior corneal surface"
+    ],
+    "correct": 4,
+    "explanation": "In air (RI 1.00), the cornea provides 44 of the eye's 59 diopters because of the large refractive index jump to 1.37. Underwater (RI 1.33), the anterior corneal interface nearly matches the cornea's RI, eliminating most of its refractive power."
+  },
+  {
+    "id": 4,
+    "lesson": "The Cornea",
+    "difficulty": "Hard",
+    "page": "Page 145 (PDF p. 3)",
+    "stem": "In a laboratory study, an inhibitor of active ion transport is selectively applied to the posterior endothelial layer of an isolated, intact cornea bathed in normal tears and aqueous humor. Within hours, the tissue swells and loses its optical clarity. Why did the passive osmotic gradient alone fail to keep the tissue clear?",
+    "options": [
+      "Glucose diffusion from the tear film halts when endothelial pumps fail",
+      "Tear film osmolarity drops rapidly once limbal capillaries dilate",
+      "Endothelial metabolic pumping is required alongside hypertonic surface fluids",
+      "Collagen fibers in the substantia propria lose their uniform refractive index",
+      "Corneal nerve fibers acquire myelin sheaths when active transport stops"
+    ],
+    "correct": 2,
+    "explanation": "Corneal transparency depends on relative dehydration maintained by two mechanisms: an active metabolic pump in the corneal endothelium that moves fluid into the aqueous humor, and a passive osmotic pump driven by hypertonic tears and aqueous humor."
+  },
+  {
+    "id": 5,
+    "lesson": "The Cornea",
+    "difficulty": "Medium",
+    "page": "Pages 145–146 (PDF pp. 3–4)",
+    "stem": "A 38-year-old man with severe malabsorption develops dry, opaque, keratinized plaques on his anterior eye surface, while a second patient with a different vitamin deficiency develops abnormal blood vessel ingrowth across the clear front window of the eye. Which two vitamins are deficient in these patients, respectively?",
+    "options": [
+      "Riboflavin and vitamin E",
+      "Vitamin K and vitamin B12",
+      "Vitamin B1 and vitamin A",
+      "Vitamin A and riboflavin",
+      "Vitamin C and vitamin D"
+    ],
+    "correct": 3,
+    "explanation": "Vitamin A prevents keratinization of the corneal epithelium, whereas vitamin B2 (riboflavin) prevents corneal vascularization. Both vitamins help preserve the avascular, smooth surface needed for corneal transparency."
+  },
+  {
+    "id": 6,
+    "lesson": "The Cornea",
+    "difficulty": "Very Hard",
+    "page": "Page 146 (PDF p. 4)",
+    "stem": "A 52-year-old woman is evaluated after a brainstem stroke. Touching her right cornea with a wisp of cotton fails to produce blinking in either eye, whereas touching her left cornea elicits brisk bilateral eyelid closure. Where is the most likely site of her neurological lesion?",
+    "options": [
+      "Right ophthalmic division of the trigeminal nerve",
+      "Left facial nucleus within the dorsal pons",
+      "Right facial nerve innervating the orbicularis oculi",
+      "Bilateral non-myelinated free nerve endings in the lids",
+      "Left ophthalmic division of the trigeminal nerve"
+    ],
+    "correct": 0,
+    "explanation": "The corneal reflex uses non-myelinated free nerve endings and the ophthalmic division of CN V as its afferent limb, and bilateral facial nerves (CN VII) as its efferent limb. Because stimulating the left cornea closes both eyes, both CN VII efferents work, isolating the defect to the right CN V afferent."
+  },
+  {
+    "id": 7,
+    "lesson": "The Aqueous Humor",
+    "difficulty": "Hard",
+    "page": "Page 146 (PDF p. 4)",
+    "stem": "A physiologist samples fluid from the posterior chamber of an animal eye and compares its composition with arterial plasma. Which set of chemical findings confirms that the ciliary epithelium forms this fluid by active secretion rather than passive filtration?",
+    "options": [
+      "Equal osmolarity and higher urea concentration than arterial plasma",
+      "Higher protein concentration and lower chloride than arterial plasma",
+      "Equal chloride concentration and lower osmolarity than arterial plasma",
+      "Lower sodium concentration and higher glucose than arterial plasma",
+      "Higher sodium concentration and lower urea than arterial plasma"
+    ],
+    "correct": 4,
+    "explanation": "Active secretion of aqueous humor by the ciliary processes is proven by higher sodium and chloride concentrations, an osmotic pressure 3 to 5 mOsm higher than plasma, and lower glucose and urea concentrations than plasma."
+  },
+  {
+    "id": 8,
+    "lesson": "The Aqueous Humor",
+    "difficulty": "Medium",
+    "page": "Page 147 (PDF p. 5)",
+    "stem": "A fluorescent tracer dye is microinjected into the posterior chamber of the eye near the ciliary processes. Which anatomical sequence accurately traces the normal drainage pathway of this dye out of the eyeball?",
+    "options": [
+      "Iridocorneal angle, pupil, anterior chamber, canal of Schlemm, spaces of Fontana",
+      "Anterior chamber, suspensory ligament, pupil, spaces of Fontana, aqueous veins",
+      "Canal of Schlemm, spaces of Fontana, iridocorneal angle, anterior chamber, pupil",
+      "Pupil, anterior chamber, iridocorneal angle, spaces of Fontana, canal of Schlemm",
+      "Suspensory ligament, canal of Schlemm, anterior chamber, pupil, ocular veins"
+    ],
+    "correct": 3,
+    "explanation": "Aqueous humor is secreted in the posterior chamber, flows through the suspensory ligament and pupil into the anterior chamber, enters the iridocorneal angle and trabecular spaces of Fontana, and drains via the canal of Schlemm into aqueous and ocular veins."
+  },
+  {
+    "id": 9,
+    "lesson": "Intraocular Pressure & Glaucoma",
+    "difficulty": "Very Hard",
+    "page": "Pages 147–148 (PDF pp. 5–6)",
+    "stem": "A 64-year-old man presents with an acute rise in intraocular pressure to 56 mmHg in his right eye, accompanied by severe headache and blurred near vision. While awaiting surgical intervention, he is given an intravenous carbonic anhydrase inhibitor alongside topical pilocarpine drops. How do these two medications act together to lower his ocular pressure?",
+    "options": [
+      "One dilates the pupil to widen Fontana spaces while the other blocks sodium pumps",
+      "One constricts choroidal capillaries while the other shrinks the vitreous body",
+      "One reduces ciliary aqueous secretion while the other opens the drainage angle",
+      "One lowers systemic arterial pressure while the other dilates episcleral veins",
+      "One flattens the crystalline lens while the other digests polymerized hyaluronic acid"
+    ],
+    "correct": 2,
+    "explanation": "In glaucoma, carbonic anhydrase inhibitors (such as Diamox) reduce aqueous humor formation by the ciliary epithelium, whereas miotics (such as pilocarpine) constrict the pupil to pull the iris away from the iridocorneal angle and open aqueous outflow."
+  },
+  {
+    "id": 10,
+    "lesson": "Intraocular Pressure & Glaucoma",
+    "difficulty": "Very Hard",
+    "page": "Pages 147–148 (PDF pp. 5–6)",
+    "stem": "During an ophthalmic procedure, rapid leakage of aqueous humor causes intraocular pressure to fall acutely from 18 mmHg to 5 mmHg. Even though the ciliary muscle and parasympathetic innervation remain intact, the patient cannot focus clearly on a reading card held 25 cm away. What mechanical change explains this deficit?",
+    "options": [
+      "Low chamber pressure stretches the optic nerve fibers at the lamina cribrosa",
+      "Low chamber pressure collapses the canal of Schlemm, clouding the cornea",
+      "Low chamber pressure flattens the lens, reducing its refractive power",
+      "Low chamber pressure forces the lens into a sphere, causing extreme myopia",
+      "Low chamber pressure pulls the retina forward away from the focal plane"
+    ],
+    "correct": 2,
+    "explanation": "Normal intraocular pressure keeps the crystalline lens in its proper position and curvature. A drop in IOP causes the lens to flatten, reducing its dioptric power and impairing accommodation for near vision."
+  },
+  {
+    "id": 11,
+    "lesson": "Intraocular Pressure & Glaucoma",
+    "difficulty": "Medium",
+    "page": "Pages 147–148 (PDF pp. 5–6)",
+    "stem": "A 59-year-old woman is diagnosed with open-angle glaucoma after routine tonometry reveals an intraocular pressure of 34 mmHg despite a completely unobstructed iridocorneal angle and normal trabecular meshwork. Which primary disturbance accounts for her elevated pressure?",
+    "options": [
+      "Increased osmotic pull from the external tear film",
+      "Swelling of the vitreous humor within the hyaloid canal",
+      "Blockage of the canal of Schlemm by iris tissue",
+      "Excessive aqueous humor formation by the ciliary processes",
+      "Sudden elevation in systemic arterial blood pressure"
+    ],
+    "correct": 3,
+    "explanation": "Glaucoma is divided into closed-angle glaucoma (caused by obstruction of outflow at the iridocorneal angle and spaces of Fontana) and open-angle glaucoma (caused by excessive aqueous humor formation despite an open drainage angle)."
+  },
+  {
+    "id": 12,
+    "lesson": "Crystalline Lens & Cataract",
+    "difficulty": "Hard",
+    "page": "Pages 148–149 (PDF pp. 6–7)",
+    "stem": "A 46-year-old man with poorly controlled, long-standing diabetes mellitus develops progressive bilateral clouding of his crystalline lenses. Biochemical analysis of his lens fibers shows impaired anaerobic glucose metabolism and accumulation of unreduced oxidative intermediates. Depletion of which hydrogen-accepting compound links his metabolic disorder to lens opacity?",
+    "options": [
+      "Phosphodiesterase",
+      "Hyaluronidase",
+      "Metarhodopsin",
+      "Glutathione",
+      "Transducin"
+    ],
+    "correct": 3,
+    "explanation": "The avascular lens metabolizes glucose mainly anaerobically to lactic acid, relying on glutathione and ascorbic acid as hydrogen acceptors. Deficiency of glutathione in diabetes disrupts lens fiber metabolism and leads to cataract formation."
+  },
+  {
+    "id": 13,
+    "lesson": "Crystalline Lens & Cataract",
+    "difficulty": "Very Hard",
+    "page": "Page 149 (PDF p. 7)",
+    "stem": "A 71-year-old man undergoes surgical extraction of a dense senile cataract and receives an artificial intraocular lens implant. Although his visual acuity is restored to normal, his ophthalmologist advises him to wear ultraviolet-filtering sunglasses outdoors. Which protective function of the natural crystalline lens was lost when it was removed?",
+    "options": [
+      "Secretion of depolymerized hyaluronic acid into the anterior chamber",
+      "Absorption of harmful ultraviolet rays before they reach the retina",
+      "Active pumping of excess fluid out of the posterior corneal stroma",
+      "Reflection of infrared radiation away from the fovea centralis",
+      "Maintenance of baseline intraocular pressure during eye movements"
+    ],
+    "correct": 1,
+    "explanation": "Beyond refraction and accommodation, the natural crystalline lens protects the retina by absorbing harmful ultraviolet rays. Removing the natural lens eliminates this UV barrier unless compensated by filtering lenses."
+  },
+  {
+    "id": 14,
+    "lesson": "Vitreous Humor & Choroid",
+    "difficulty": "Hard",
+    "page": "Page 150 (PDF p. 8)",
+    "stem": "A 33-year-old man with ocular albinism lacks melanin pigment in the choroid layer of both eyes. Even when wearing corrective glasses for refractive error, he experiences severe glare and washed-out vision in brightly lit environments. Which loss of choroidal function directly produces his visual symptoms?",
+    "options": [
+      "Reduced capillary hydrostatic pressure inside the anterior chamber",
+      "Loss of lymph drainage through the central hyaloid canal",
+      "Inability to supply glucose to the anterior corneal epithelium",
+      "Failure to absorb excess light, allowing internal light reflection",
+      "Failure to refract incoming rays at the vitreous-retina border"
+    ],
+    "correct": 3,
+    "explanation": "Choroidal melanin pigments absorb excess light inside the eyeball to prevent internal reflection and scattering, keeping retinal images sharp. The choroid also nourishes the retina, removes excess heat, and contributes to intraocular pressure."
+  },
+  {
+    "id": 15,
+    "lesson": "Vitreous Humor & Choroid",
+    "difficulty": "Medium",
+    "page": "Page 150 (PDF p. 8)",
+    "stem": "An anatomical tracer injected into the space immediately behind the crystalline lens is observed traveling posteriorly toward the optic disc through a narrow channel within the vitreous body. What is the physiological role of this structure, and how does the surrounding vitreous tissue receive nutrients?",
+    "options": [
+      "It acts as a lymph channel, while vitreous nutrients diffuse from choroid vessels",
+      "It secretes hyaluronic acid, while vitreous nutrients come from the canal of Schlemm",
+      "It conducts aqueous humor, while vitreous nutrients come from retinal arterioles",
+      "It regulates lens curvature, while vitreous nutrients diffuse from tear fluid",
+      "It houses myelinated axons, while vitreous nutrients diffuse from the cornea"
+    ],
+    "correct": 0,
+    "explanation": "The vitreous humor is traversed from the posterior surface of the lens to the optic disc by the hyaloid canal, which serves as a lymph channel. Because the vitreous is avascular, it obtains nutrition by diffusion from choroid vessels."
+  },
+  {
+    "id": 16,
+    "lesson": "The Iris",
+    "difficulty": "Hard",
+    "page": "Page 151 (PDF p. 9)",
+    "stem": "A 29-year-old woman receives topical atropine drops that paralyze pupillary constriction, resulting in wide mydriasis. Afterward, she complains that bright white streetlamps appear surrounded by colored halos and blurred edges. Which optical defect normally prevented by parasympathetic iris tone explains these colored fringes?",
+    "options": [
+      "Chromatic aberration from peripheral lens parts acting like a prism",
+      "Spherical aberration caused by higher peripheral lens refractive index",
+      "Presbyopia caused by sudden loss of crystalline lens capsule elasticity",
+      "Myopia caused by elongation of the posterior anteroposterior eye axis",
+      "Astigmatism caused by unequal horizontal and vertical corneal curvature"
+    ],
+    "correct": 0,
+    "explanation": "The peripheral parts of the crystalline lens behave like a prism and split white light into component colors (chromatic aberration). Parasympathetic tone induces miosis, blocking light from striking the peripheral lens and preventing both chromatic and spherical aberrations."
+  },
+  {
+    "id": 17,
+    "lesson": "The Iris",
+    "difficulty": "Very Hard",
+    "page": "Pages 151–152 (PDF pp. 9–10)",
+    "stem": "A 48-year-old man with early presbyopia notices that he can read fine print without his reading glasses when sitting outdoors in bright sunlight, whereas the same print becomes completely blurred indoors under dim lighting. How does the bright outdoor light temporarily compensate for his reduced accommodative ability?",
+    "options": [
+      "Pupillary constriction increases peripheral lens refraction to boost dioptric power",
+      "Pupillary constriction increases depth of focus by limiting rays to the central lens",
+      "Pupillary dilation shifts incoming light onto high-acuity peripheral retinal rods",
+      "Bright light lowers the refractive index of the aqueous humor to focus near rays",
+      "Bright light stimulates sympathetic fibers to thicken the crystalline lens"
+    ],
+    "correct": 1,
+    "explanation": "Depth of focus is inversely proportional to pupil size. Bright sunlight triggers miosis, restricting incoming rays to the central part of the lens (which causes little refraction) and thereby increasing depth of focus so near objects remain clear without new accommodation."
+  },
+  {
+    "id": 18,
+    "lesson": "Errors of Refraction",
+    "difficulty": "Hard",
+    "page": "Page 153 (PDF p. 11)",
+    "stem": "A 16-year-old boy complains of chronic frontal headaches and eye fatigue that worsen during evening reading but also persist while watching distant outdoor sports. On examination, his eyeball has a shorter-than-normal anteroposterior diameter. Why does he experience eye strain even when viewing distant objects?",
+    "options": [
+      "Parallel light rays focus in front of his retina during distant viewing",
+      "His cornea has excessive curvature that over-converges parallel rays",
+      "His suspensory ligaments relax completely whenever he looks far away",
+      "His ciliary muscle remains permanently paralyzed during distant fixation",
+      "He must accommodate continuously for both distant and near vision"
+    ],
+    "correct": 4,
+    "explanation": "In hypermetropia (long-sightedness), a short eyeball or weak refractive power focuses parallel rays behind the retina. To bring images onto the retina, the patient must accommodate continuously for both far and near vision, causing chronic eye strain and headache."
+  },
+  {
+    "id": 19,
+    "lesson": "Errors of Refraction",
+    "difficulty": "Very Hard",
+    "page": "Pages 153–154 (PDF pp. 11–12)",
+    "stem": "A 24-year-old man with severe progressive myopia has an abnormally elongated eyeball that requires high-power diverging corrective lenses. During a routine follow-up, his ophthalmologist warns him to report sudden flashes of light or a curtain-like shadow immediately. Which serious ocular complication is specifically associated with his malignant refractive error?",
+    "options": [
+      "Senile nuclear cataract",
+      "Corneal keratinization",
+      "Ocular convergence squint",
+      "Retinal detachment",
+      "Angle-closure glaucoma"
+    ],
+    "correct": 3,
+    "explanation": "Myopia may be simple or malignant; malignant myopia involves marked elongation of the eyeball and predisposes the patient to retinal detachment. By contrast, hypermetropia is associated with eye strain, glaucoma, and squint."
+  },
+  {
+    "id": 20,
+    "lesson": "Errors of Refraction",
+    "difficulty": "Medium",
+    "page": "Pages 154–155 (PDF pp. 12–13)",
+    "stem": "Following the healing of a deep corneal ulcer, a 31-year-old woman develops blurred vision in which vertical lines appear sharp while horizontal lines appear distorted. Corneal mapping shows that her cornea resembles a cut section of an egg rather than a sphere. How should her corrective lens be oriented?",
+    "options": [
+      "Cylindrical lens with its long axis perpendicular to the abnormal plane",
+      "A cylindrical lens with its long axis parallel to the abnormal curvature plane",
+      "A spherical convex lens centered directly over the nasal optic disc",
+      "A bifocal convex lens with higher converging power in its lower segment",
+      "A spherical concave lens with uniform diverging power across all meridians"
+    ],
+    "correct": 0,
+    "explanation": "Unequal curvature in different corneal planes produces astigmatism, preventing rays from focusing at a single point. It is corrected by a cylindrical lens whose long axis is placed perpendicular to the abnormal plane of curvature."
+  },
+  {
+    "id": 21,
+    "lesson": "Errors of Refraction",
+    "difficulty": "Hard",
+    "page": "Page 154 (PDF p. 12)",
+    "stem": "A 51-year-old architect who previously had normal distance vision notices over the past several years that he must hold blueprints at arm's length to read fine measurements. He is prescribed bifocal spectacles. How do the two segments of his prescribed lenses differ in optical function?",
+    "options": [
+      "The upper part diverges parallel rays while the lower part corrects astigmatism",
+      "The upper part has strong convex power while the lower part is flat glass",
+      "The upper part focuses distant objects while the lower part focuses near objects",
+      "The upper part blocks ultraviolet light while the lower part reduces spherical aberration",
+      "The upper part focuses near objects while the lower part focuses distant objects"
+    ],
+    "correct": 2,
+    "explanation": "Presbyopia begins after age 40 due to loss of lens elasticity and failure of near accommodation. Bifocal glasses use an upper segment for distant vision during walking and a lower convex segment for near vision during reading."
+  },
+  {
+    "id": 22,
+    "lesson": "The Retina: Receptors & Landmarks",
+    "difficulty": "Medium",
+    "page": "Pages 156, 158 (PDF pp. 14, 16)",
+    "stem": "A histology slide of the human retina shows a specialized central depression where inner nuclear and ganglion cell layers are displaced laterally, leaving densely packed photoreceptors that synapse in a strict 1:1:1 ratio with bipolar and ganglion cells. Which structural feature further enhances visual discrimination at this exact site?",
+    "options": [
+      "Dense network of superficial retinal arterioles supplying the photoreceptors",
+      "Exclusive presence of cones with wide representation in the visual cortex",
+      "High concentration of rods with 200:1 convergence onto ganglion cells",
+      "Absence of underlying pigmented epithelium to prevent light absorption",
+      "Exit of myelinated optic nerve axons forming a physiological blind spot"
+    ],
+    "correct": 1,
+    "explanation": "The fovea centralis achieves the highest visual acuity because it contains cones only, has zero convergence (each cone connects to one bipolar and one ganglion cell), has displaced inner retinal layers, and occupies a large area in the visual cortex."
+  },
+  {
+    "id": 23,
+    "lesson": "The Retina: Duplicity & Purkinje Shift",
+    "difficulty": "Hard",
+    "page": "Pages 157, 162–163 (PDF pp. 15, 20–21)",
+    "stem": "At noon in bright sunlight, a yellow traffic sign appears noticeably brighter to a pedestrian than an adjacent blue-green sign of equal physical radiance. At dusk, however, the same pedestrian perceives the blue-green sign as brighter than the yellow sign. Which physiological mechanism explains this reversal in relative brightness?",
+    "options": [
+      "Rapid regeneration of cone iodopsin exceeding rod rhodopsin synthesis",
+      "Constriction of the pupil restricting light rays to the fovea centralis",
+      "Activation of parvocellular lateral geniculate neurons during dim illumination",
+      "Selective absorption of yellow wavelengths by the crystalline lens at night",
+      "Shift from cone-dominated photopic vision to rod-dominated scotopic vision"
+    ],
+    "correct": 4,
+    "explanation": "The Purkinje phenomenon describes the shift in peak spectral luminosity between day and night vision: yellow is most luminous during cone-mediated photopic vision, whereas blue-green becomes most luminous during rod-mediated scotopic vision."
+  },
+  {
+    "id": 24,
+    "lesson": "The Retina & Binocular Vision",
+    "difficulty": "Very Hard",
+    "page": "Pages 157, 170–171 (PDF pp. 15, 28–29)",
+    "stem": "A 22-year-old medical student covers her left eye and fixates steadily on a small dot on a wall with her right eye, yet she still does not notice a blank gap in her visual field corresponding to her right optic disc. Which mechanism prevents this physiological blind spot from becoming apparent during monocular viewing?",
+    "options": [
+      "Sparse cone photoreceptors scattered across the surface of the optic disc",
+      "Continuous fine involuntary movements of the eyeball (physiologic nystagmus)",
+      "Lateral spread of action potentials from adjacent horizontal retinal cells",
+      "Overlap of the nasal visual field from the closed contralateral eye",
+      "Cortical filling-in driven exclusively by the opposite occipital lobe"
+    ],
+    "correct": 1,
+    "explanation": "The optic disc lacks photoreceptors and creates a physiological blind spot. In binocular vision it is masked because the two blind spots fall on non-corresponding retinal points; when using one eye alone, continuous fine movements of the eyeball (physiological nystagmus) keep it from being noticed."
+  },
+  {
+    "id": 25,
+    "lesson": "Photoreceptor Potential",
+    "difficulty": "Very Hard",
+    "page": "Pages 158–160 (PDF pp. 16–18)",
+    "stem": "In a patch-clamp experiment on an isolated rod photoreceptor kept in complete darkness, a researcher introduces a non-hydrolyzable analog of cGMP into the outer segment and then exposes the cell to a bright flash of light. How will the photoreceptor's membrane potential and neurotransmitter output respond to the light flash?",
+    "options": [
+      "The membrane hyperpolarizes to -70 mV and halts glutamate release",
+      "The membrane stays near -40 mV and keeps releasing inhibitory glutamate",
+      "The membrane oscillates between -40 mV and -70 mV with each photon",
+      "The membrane hyperpolarizes to -70 mV and increases GABA secretion",
+      "The membrane depolarizes to +30 mV and fires rapid sodium spikes"
+    ],
+    "correct": 1,
+    "explanation": "Normally, light activates phosphodiesterase to hydrolyze cGMP, closing outer-segment sodium channels and hyperpolarizing the receptor from -40 mV to -70 mV. A non-hydrolyzable cGMP analog keeps sodium channels permanently open, holding the receptor at -40 mV with continuous inhibitory glutamate release."
+  },
+  {
+    "id": 26,
+    "lesson": "Photoreceptor Potential",
+    "difficulty": "Hard",
+    "page": "Pages 159–160 (PDF pp. 17–18)",
+    "stem": "After a brief flash of light hyperpolarizes a rod photoreceptor, the light source is switched off and the cell returns to its resting dark state of -40 mV. Which enzymatic step directly initiates recovery of the dark sodium current once light is removed?",
+    "options": [
+      "Hydrolysis of 5'-GMP into cyclic GMP by membrane-bound transducin",
+      "Active pumping of potassium ions out of the inner photoreceptor segment",
+      "Phosphorylation of outer-segment potassium channels by cyclic AMP kinase",
+      "Conversion of all-trans retinal back to 11-cis retinal by retinal isomerase",
+      "Activation of phosphodiesterase by metarhodopsin II in the outer segment"
+    ],
+    "correct": 3,
+    "explanation": "When light is removed, retinal isomerase inactivates all-trans retinal back into 11-cis retinal, allowing cGMP to be resynthesized. Elevated cGMP reopens outer-segment sodium channels, returning the membrane potential to -40 mV and resuming inhibitory transmitter release."
+  },
+  {
+    "id": 27,
+    "lesson": "Retinal Light Changes & ERG",
+    "difficulty": "Hard",
+    "page": "Pages 160–161 (PDF pp. 18–19)",
+    "stem": "A 27-year-old man reports progressive night blindness and tunnel vision. Because dense corneal scarring prevents direct ophthalmoscopic inspection of his fundus, an electroretinogram (ERG) is recorded, showing complete absence of the initial small negative deflection while later waves are markedly reduced. What cellular structure is responsible for this missing initial wave?",
+    "options": [
+      "Rod and cone photoreceptors hyperpolarizing to light",
+      "Retinal ganglion cells generating optic nerve impulses",
+      "Bipolar cells depolarizing after light offset",
+      "Pigmented epithelial cells spreading melanin granules",
+      "Horizontal interneurons releasing inhibitory GABA"
+    ],
+    "correct": 0,
+    "explanation": "On an ERG, the small negative a-wave reflects hyperpolarization of rod and cone photoreceptors, whereas the large positive b-wave reflects ganglion/bipolar cell activity and the slow c-wave reflects pigmented epithelium. Absence of the a-wave is characteristic of retinitis pigmentosa."
+  },
+  {
+    "id": 28,
+    "lesson": "Retinal Adaptation",
+    "difficulty": "Hard",
+    "page": "Pages 161–162 (PDF pp. 19–20)",
+    "stem": "A woman walks from bright midday sunshine into a darkened movie theater. During the first 5 minutes, her visual sensitivity improves modestly and then plateaus briefly, before undergoing a much larger, slower increase in sensitivity that finishes at around 30 minutes. Which biochemical events explain these two distinct phases?",
+    "options": [
+      "Rapid rod rhodopsin breakdown followed by slower cone iodopsin synthesis",
+      "Rapid retinal isomerase depletion followed by slower phosphodiesterase activation",
+      "Rapid pupillary constriction followed by slower choroidal melanin migration",
+      "Rapid horizontal cell inhibition followed by slower ganglion cell convergence",
+      "Rapid cone iodopsin regeneration followed by slower rod rhodopsin regeneration"
+    ],
+    "correct": 4,
+    "explanation": "During dark adaptation, cone iodopsin regenerates completely within 5 minutes (playing a minor role), whereas rod rhodopsin requires 30 minutes to regenerate fully (playing the major role and increasing retinal sensitivity up to 500,000-fold)."
+  },
+  {
+    "id": 29,
+    "lesson": "Retinal Adaptation",
+    "difficulty": "Medium",
+    "page": "Page 162 (PDF p. 20)",
+    "stem": "When a person steps out of a dark room into bright sunlight, they initially experience dazzling discomfort and reflex eyelid closure, followed within 5 minutes by comfortable, sharp vision. Alongside pigment breakdown, how does the pupillary response assist this transition?",
+    "options": [
+      "Miosis limits light entry and focuses rays onto the cone-rich fovea",
+      "Mydriasis admits more light and directs rays onto peripheral retinal rods",
+      "Mydriasis spreads melanin granules across the inner nuclear layer",
+      "Miosis relaxes the ciliary muscle to flatten the crystalline lens",
+      "Miosis increases rod spatial summation to boost visual acuity"
+    ],
+    "correct": 0,
+    "explanation": "Light adaptation takes about 5 minutes and involves breakdown of visual pigments plus pupillary constriction (miosis). Miosis reduces total light entry and concentrates light onto the fovea centralis, where cones provide high visual acuity."
+  },
+  {
+    "id": 30,
+    "lesson": "Color Vision",
+    "difficulty": "Hard",
+    "page": "Pages 164–165 (PDF pp. 22–23)",
+    "stem": "In a visual neurophysiology experiment, a microelectrode records from a retinal ganglion cell that fires vigorously when a spot of red light hits the center of its receptive field, but stops firing when the same red light illuminates its surrounding field. Where do the axons of this specific ganglion cell class terminate?",
+    "options": [
+      "Medial pretectal nuclei of the rostral midbrain",
+      "Parvocellular layers of the lateral geniculate body",
+      "Superficial motor layers of the superior colliculus",
+      "Magnocellular layers of the lateral geniculate body",
+      "Diffuse non-laminated zones of the lateral geniculate body"
+    ],
+    "correct": 1,
+    "explanation": "According to the neural theory of color vision, X ganglion cells (P cells, 55% of ganglion cells) show center-surround color opponency and transmit acute and color cone vision to the parvocellular portion of the lateral geniculate body, which then projects to cortical color blobs."
+  },
+  {
+    "id": 31,
+    "lesson": "Color Vision",
+    "difficulty": "Medium",
+    "page": "Pages 163–164 (PDF pp. 21–22)",
+    "stem": "A lighting engineer mixes monochromatic yellow light with deep blue light onto a white screen in specific proportions, and observers report perceiving pure white light. Which fundamental principle of color vision is demonstrated by this pair of wavelengths?",
+    "options": [
+      "Complementary colors produce white sensation when their wavelengths are mixed",
+      "Hue is determined solely by the number of photons emitted per unit area",
+      "Equal stimulation of rods and cones eliminates perception of the visible spectrum",
+      "Saturation increases whenever pure monochromatic light is diluted with white",
+      "Primary colors always combine to yield black when intensity is equalized"
+    ],
+    "correct": 0,
+    "explanation": "For every color there is a complementary color such that mixing their wavelengths produces the sensation of white (for example, yellow and deep blue). Equal stimulation of all three primary cone types (red, green, and blue) likewise yields white."
+  },
+  {
+    "id": 32,
+    "lesson": "Color Blindness",
+    "difficulty": "Very Hard",
+    "page": "Pages 166–167 (PDF pp. 24–25)",
+    "stem": "A 19-year-old man is evaluated for lifelong difficulty distinguishing traffic signal colors. On Ishihara plates and color-matching wool tests, he completely lacks sensitivity to medium-wavelength green light, though his red and blue cone pigments function normally. How is his condition classified and inherited?",
+    "options": [
+      "Deuteranomaly, typically inherited as an autosomal dominant trait",
+      "Rod monochromatism, typically causing severe night blindness",
+      "Protanopia, typically acquired following viral encephalitis",
+      "Tritanopia, typically inherited as a recessive sex-linked trait",
+      "Deuteranopia, typically inherited as a recessive sex-linked trait"
+    ],
+    "correct": 4,
+    "explanation": "Complete absence of a cone system is anopia (dichromatism), whereas mere weakness is anomaly (trichromatism). Complete absence of green cones is deuteranopia, and hereditary color blindness is most commonly transmitted as a recessive sex-linked trait affecting 8% of males versus 0.4% of females."
+  },
+  {
+    "id": 33,
+    "lesson": "After-Image Phenomena",
+    "difficulty": "Very Hard",
+    "page": "Page 168 (PDF p. 26)",
+    "stem": "A student stares steadily for 45 seconds at a brightly lit green square set against a black background, and then immediately shifts her gaze onto a blank white wall. What image will she perceive on the white wall for the next several seconds, and what physiological process causes it?",
+    "options": [
+      "A rapidly flickering gray square caused by exceeding critical fusion frequency",
+      "A colorless blurred outline caused by transient corneal endothelial fatigue",
+      "A pure black square on a white background caused by rod rhodopsin depletion",
+      "An identical green square on a dark background from persistent after-discharge",
+      "A complementary colored square on a bright background from retinal adaptation"
+    ],
+    "correct": 4,
+    "explanation": "Staring at a bright colored image for at least 30 seconds and then looking at a white surface produces a negative after-image: black regions appear white, and colored regions appear in their complementary colors due to localized light and dark retinal adaptation."
+  },
+  {
+    "id": 34,
+    "lesson": "After-Image Phenomena",
+    "difficulty": "Medium",
+    "page": "Page 168 (PDF p. 26)",
+    "stem": "In a psychophysics demonstration, a lit candle is placed behind a spinning opaque disk pierced by a ring of small holes. As the disk's rotation speed is gradually increased, the viewer stops seeing separate flashes of light and instead perceives a steady, continuous glow. Which factor directly governs this transition?",
+    "options": [
+      "Pupillary dilation equalizing rod and cone pigment concentrations",
+      "Chromatic aberration blending intermittent wavelengths into white light",
+      "Flash frequency reaching the critical fusion frequency threshold",
+      "After-discharge prolonging synaptic transmission in the optic chiasm",
+      "Accommodation eliminating refractive errors at high rotational speeds"
+    ],
+    "correct": 2,
+    "explanation": "When intermittent light stimuli increase in frequency up to the critical fusion frequency (CFF), individual flickers fuse into a continuous visual sensation—the principle underlying motion pictures and television."
+  },
+  {
+    "id": 35,
+    "lesson": "Visual Field",
+    "difficulty": "Hard",
+    "page": "Page 169 (PDF p. 27)",
+    "stem": "During monocular kinetic perimetry of a healthy subject's right eye, an examiner maps the outer boundaries of vision using four equally bright test targets colored white, blue, red, and green. Which pattern of visual field extent will be recorded across these targets and meridians?",
+    "options": [
+      "Widest downward at 90 degrees, shrinking from blue to white, green, and red",
+      "Widest upward at 80 degrees, with identical field borders for all four colors",
+      "Widest temporally over 90 degrees, shrinking from white to blue, red, and green",
+      "Widest nasally over 90 degrees, shrinking from green to red, blue, and white",
+      "Widest nasally at 80 degrees, shrinking from white to green, red, and blue"
+    ],
+    "correct": 2,
+    "explanation": "The normal monocular visual field extends >90° temporally, 80° downward, 60° nasally, and 50° upward. Field size is largest for a white target and progressively smaller for blue, red, and green targets respectively."
+  },
+  {
+    "id": 36,
+    "lesson": "Visual Field & Retina",
+    "difficulty": "Hard",
+    "page": "Pages 169–170 (PDF pp. 27–28)",
+    "stem": "During perimetry testing of a patient's right eye, a small bright target is positioned in the lower temporal quadrant of the visual field while the eye remains fixed straight ahead. Onto which specific quadrant of the right retina are the light rays from this target projected?",
+    "options": [
+      "Central macula lutea of the right retina",
+      "Lower nasal quadrant of the right retina",
+      "Lower temporal quadrant of the right retina",
+      "Upper nasal quadrant of the right retina",
+      "Upper temporal quadrant of the right retina"
+    ],
+    "correct": 3,
+    "explanation": "Because the eye's optical system inverts and reverses images, objects in the temporal visual field project onto the nasal retina, and objects in the lower visual field project onto the upper retina."
+  },
+  {
+    "id": 37,
+    "lesson": "Binocular Vision",
+    "difficulty": "Very Hard",
+    "page": "Pages 170–171 (PDF pp. 28–29)",
+    "stem": "A 41-year-old man develops acute paralysis of his right lateral rectus muscle, causing his right eye to deviate inward, while a second patient has an uncorrected 8-diopter refractive difference between his two eyes. Both patients report double vision (diplopia) when viewing with both eyes open. Which shared failure of binocular vision explains their symptom?",
+    "options": [
+      "Magnocellular lateral geniculate neurons stop transmitting depth cues",
+      "Images fail to fall on corresponding retinal points of the two eyes",
+      "The two physiological blind spots overlap on corresponding nasal points",
+      "Area 18 fails to integrate visual signals with auditory association cortex",
+      "Both eyes lose their outer monocular temporal visual field crescents"
+    ],
+    "correct": 1,
+    "explanation": "Single binocular vision requires images to fall on corresponding points of both retinas (temporal half of one retina with nasal half of the other), which depends on accurate extraocular muscle coordination and equal dioptric power. Squint or marked refractive inequality disrupts this alignment and causes diplopia."
+  },
+  {
+    "id": 38,
+    "lesson": "Binocular Vision",
+    "difficulty": "Hard",
+    "page": "Page 171 (PDF p. 29)",
+    "stem": "A 55-year-old woman sustains a small retinal scar in the temporal half of her left retina and an identical scar in the nasal half of her right retina at the exact symmetrical distance from the fovea. Unlike a unilateral retinal scar, this bilateral defect remains noticeable even with both eyes open. Why does binocular vision fail to mask it?",
+    "options": [
+      "The two lesions involve corresponding retinal points in both eyes",
+      "Temporal and nasal retinal fibers do not overlap in the visual cortex",
+      "Binocular visual fields are smaller than the sum of monocular fields",
+      "Stereoscopic depth perception amplifies symmetrical retinal defects",
+      "Physiological nystagmus stops when both retinas have focal lesions"
+    ],
+    "correct": 0,
+    "explanation": "Binocular vision masks a unilateral scotoma because the intact eye views the same region of space. However, if a bilateral defect involves two corresponding retinal points (such as temporal half of one retina and matching nasal half of the other), neither eye can compensate and the scotoma is not masked."
+  },
+  {
+    "id": 39,
+    "lesson": "Visual Pathway",
+    "difficulty": "Hard",
+    "page": "Page 172 (PDF p. 30)",
+    "stem": "Following complete transection of the left optic tract, an investigator traces degenerating axon terminals into the left lateral geniculate body of the thalamus. Within which specific cellular layers of this six-layered nucleus will degenerating terminals from the right eye be identified?",
+    "options": [
+      "Layers 4, 5, and 6",
+      "Layers 2, 3, and 5",
+      "Layers 1, 2, and 3",
+      "Layers 1, 4, and 6",
+      "Layers 2, 4, and 6"
+    ],
+    "correct": 3,
+    "explanation": "The left optic tract carries uncrossed temporal fibers from the left eye and crossed nasal fibers from the right eye. Within the six-layered lateral geniculate body, crossed nasal fibers relay in layers 1, 4, and 6, whereas uncrossed temporal fibers relay in layers 2, 3, and 5."
+  },
+  {
+    "id": 40,
+    "lesson": "Visual Pathway",
+    "difficulty": "Medium",
+    "page": "Page 172 (PDF p. 30)",
+    "stem": "While most optic tract axons synapse in the lateral geniculate body for conscious vision, collateral fibers terminate in subcortical nuclei to coordinate automatic visual functions. Which subcortical termination site mediates visuospinal reflexes governing posture and equilibrium?",
+    "options": [
+      "Ventral posterolateral nucleus via internal capsule",
+      "Hypothalamus via the suprachiasmatic pathway",
+      "Superior colliculus via the tectospinal tract",
+      "Pretectal nucleus via the oculomotor nerve",
+      "Reticular formation via ascending arousal fibers"
+    ],
+    "correct": 2,
+    "explanation": "Optic tract fibers terminate in five sites: the lateral geniculate body (conscious vision), pretectal nucleus (pupillary light reflex), superior colliculus (visuospinal posture and equilibrium reflexes via the tectospinal extrapyramidal tract), reticular formation (arousal), and hypothalamus (circadian rhythms)."
+  },
+  {
+    "id": 41,
+    "lesson": "Visual Pathway & Cortex",
+    "difficulty": "Very Hard",
+    "page": "Pages 173–174 (PDF pp. 31–32)",
+    "stem": "During awake neurosurgical mapping of the medial left occipital lobe, an electrode delivers a brief electrical pulse to the cortex superior to the calcarine fissure. What subjective experience and reflex eye movement will the patient immediately demonstrate?",
+    "options": [
+      "Flashes of light in the left upper field with conjugate upward eye movement",
+      "Flashes of light in the right lower field with conjugate downward eye movement",
+      "Loss of color perception with sustained convergence for near accommodation",
+      "Written word blindness with conjugate deviation of both eyes to the left",
+      "Flashes of light in the right upper field with conjugate upward eye movement"
+    ],
+    "correct": 1,
+    "explanation": "In primary visual area 17, the upper retina (representing the lower visual field) is mapped above the calcarine fissure on the contralateral side. Conscious stimulation of area 17 produces subjective flashes of light and moves both eyes toward the expected origin—downward when stimulated above the calcarine fissure."
+  },
+  {
+    "id": 42,
+    "lesson": "Visual Pathway & Cortex",
+    "difficulty": "Hard",
+    "page": "Pages 174–175 (PDF pp. 32–33)",
+    "stem": "A 67-year-old retired professor suffers a focal stroke involving area 18 of his dominant occipital lobe while sparing area 17 and area 22. He can copy geometric shapes accurately, navigate around furniture without bumping into objects, and understand spoken questions, yet he cannot comprehend printed sentences in a book. What is this specific deficit called?",
+    "options": [
+      "Motor agraphia from frontal lobe injury",
+      "Bitemporal heteronymous hemianopia",
+      "Sensory visual aphasia (word blindness)",
+      "Rod monochromatism (total day blindness)",
+      "Auditory receptive aphasia (word deafness)"
+    ],
+    "correct": 2,
+    "explanation": "Visuo-psychic area 18 interprets the meaning of objects and written words. A selective lesion of area 18 produces sensory visual aphasia (word blindness), in which the patient sees clearly via intact area 17 but cannot understand written language."
+  },
+  {
+    "id": 43,
+    "lesson": "Visual Pathway Lesions",
+    "difficulty": "Very Hard",
+    "page": "Pages 175–176 (PDF pp. 33–34)",
+    "stem": "A 62-year-old man presents with complete loss of the left visual field in both eyes. When a penlight is shone into the nasal half of his left eye or the temporal half of his right eye, neither pupil constricts; however, shining light into the temporal half of his left eye produces brisk bilateral pupillary constriction. Where is his lesion located?",
+    "options": [
+      "Left optic nerve",
+      "Center of the optic chiasm",
+      "Right optic radiation",
+      "Right occipital cortex",
+      "Right optic tract"
+    ],
+    "correct": 4,
+    "explanation": "Left homonymous hemianopia indicates damage to the right retrochiasmal pathway. Because the pupillary light reflex is lost when stimulating the left nasal or right temporal hemiretinas (whose fibers travel in the right optic tract before branching to the pretectal nucleus), the lesion is in the right optic tract rather than the optic radiation or occipital cortex."
+  },
+  {
+    "id": 44,
+    "lesson": "Visual Pathway Lesions",
+    "difficulty": "Very Hard",
+    "page": "Page 176 (PDF p. 34)",
+    "stem": "A 49-year-old man undergoes temporal lobectomy for refractory seizures and postoperatively develops loss of the upper left quadrant of the visual field in both eyes. Which pathway fibers were interrupted during his surgery, and what contrasting defect would occur if the parietal fibers of the same tract were injured instead?",
+    "options": [
+      "Right optic tract; parietal injury causes bitemporal heteronymous hemianopia",
+      "Left inferior optic radiation; parietal injury causes right lower quadrantanopia",
+      "Right inferior optic radiation; parietal injury causes left lower quadrantanopia",
+      "Left superior optic radiation; parietal injury causes left nasal hemianopia",
+      "Right superior optic radiation; parietal injury causes left upper quadrantanopia"
+    ],
+    "correct": 2,
+    "explanation": "Injury to the temporal (inferior) fibers of the right optic radiation damages fibers from the lower hemiretinas, causing contralateral (left) upper quadrantanopia. Conversely, injury to the parietal (superior) fibers of the right optic radiation causes left lower quadrantanopia."
+  },
+  {
+    "id": 45,
+    "lesson": "Visual Pathway Lesions",
+    "difficulty": "Very Hard",
+    "page": "Pages 174, 176 (PDF pp. 32, 34)",
+    "stem": "A 74-year-old man suffers a posterior cerebral artery thrombosis affecting his left occipital lobe. Perimetry reveals a right homonymous hemianopia that completely spares central macular vision, and several months later histological studies demonstrate retrograde degeneration extending back into the lateral geniculate body and retinal ganglion cells. Why was central vision preserved?",
+    "options": [
+      "Large macular cortical representation and dual blood supply from two cerebral arteries",
+      "Selective survival of magnocellular ganglion cells within the fovea centralis",
+      "Collateral perfusion of the optic radiation via the internal carotid artery",
+      "Crossed innervation of the macula lutea from the contralateral pretectal nucleus",
+      "Bilateral projection of foveal cones directly into both optic tracts at the chiasm"
+    ],
+    "correct": 0,
+    "explanation": "An occipital lobe lesion produces contralateral homonymous hemianopia with macular sparing because the macula has a very large cortical representation and receives dual blood supply from both the middle and posterior cerebral arteries. Area 17 lesions also induce retrograde degeneration in the LGB and ganglion cells."
+  }
+];
+
+    /**
+     * Application State (Persisted to localStorage)
+     */
+    const state = {
+      currentIndex: 0,
+      selected: {},      // { [questionId]: 0 | 1 | 2 | 3 | 4 }
+      submitted: {},     // { [questionId]: true }
+      score: 0,
+      isNavigatorOpen: false,
+      isFinalView: false
+    };
+
+    let resumeSnapshot = null;
+
+    /**
+     * DOM Element References
+     */
+    const els = {
+      headerSubtitle: document.getElementById("headerSubtitle"),
+      headerStatsGroup: document.getElementById("headerStatsGroup"),
+      questionPositionPill: document.getElementById("questionPositionPill"),
+      submittedCountPill: document.getElementById("submittedCountPill"),
+      runningScorePill: document.getElementById("runningScorePill"),
+      headerProgressTrack: document.getElementById("headerProgressTrack"),
+      headerProgressFill: document.getElementById("headerProgressFill"),
+
+      storageErrorBanner: document.getElementById("storageErrorBanner"),
+      storageErrorText: document.getElementById("storageErrorText"),
+      resumeBanner: document.getElementById("resumeBanner"),
+      resumeBannerText: document.getElementById("resumeBannerText"),
+      resumeJumpBtn: document.getElementById("resumeJumpBtn"),
+
+      examView: document.getElementById("examView"),
+      toggleNavigatorBtn: document.getElementById("toggleNavigatorBtn"),
+      toggleNavigatorLabel: document.getElementById("toggleNavigatorLabel"),
+      viewResultsHeaderBtn: document.getElementById("viewResultsHeaderBtn"),
+      topResetBtn: document.getElementById("topResetBtn"),
+      navigatorDrawer: document.getElementById("navigatorDrawer"),
+      navigatorDrawerTitle: document.getElementById("navigatorDrawerTitle"),
+      navigatorGrid: document.getElementById("navigatorGrid"),
+
+      cardNumberBadge: document.getElementById("cardNumberBadge"),
+      cardDifficultyBadge: document.getElementById("cardDifficultyBadge"),
+      cardTopicBadge: document.getElementById("cardTopicBadge"),
+      cardLockStatusBadge: document.getElementById("cardLockStatusBadge"),
+      questionStemText: document.getElementById("questionStemText"),
+      optionsList: document.getElementById("optionsList"),
+      selectionHintText: document.getElementById("selectionHintText"),
+
+      feedbackContainer: document.getElementById("feedbackContainer"),
+      feedbackBanner: document.getElementById("feedbackBanner"),
+      feedbackBannerIcon: document.getElementById("feedbackBannerIcon"),
+      feedbackBannerTitle: document.getElementById("feedbackBannerTitle"),
+      feedbackBannerSub: document.getElementById("feedbackBannerSub"),
+      feedbackPageBadge: document.getElementById("feedbackPageBadge"),
+      explanationCorrectAnswer: document.getElementById("explanationCorrectAnswer"),
+      explanationPagePill: document.getElementById("explanationPagePill"),
+      explanationBodyText: document.getElementById("explanationBodyText"),
+
+      prevQuestionBtn: document.getElementById("prevQuestionBtn"),
+      submitAnswerBtn: document.getElementById("submitAnswerBtn"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      finishScoreBtn: document.getElementById("finishScoreBtn"),
+
+      resultsView: document.getElementById("resultsView"),
+      finalScoreHeadline: document.getElementById("finalScoreHeadline"),
+      finalPercentageBadge: document.getElementById("finalPercentageBadge"),
+      finalPerformanceNote: document.getElementById("finalPerformanceNote"),
+      difficultyBreakdownGrid: document.getElementById("difficultyBreakdownGrid"),
+      topicBreakdownGrid: document.getElementById("topicBreakdownGrid"),
+      wrongCountHeading: document.getElementById("wrongCountHeading"),
+      wrongReviewCards: document.getElementById("wrongReviewCards"),
+      backToQuestionsBtn: document.getElementById("backToQuestionsBtn"),
+      retakeExamBtn: document.getElementById("retakeExamBtn"),
+
+      customModal: document.getElementById("customModal"),
+      customModalTitle: document.getElementById("customModalTitle"),
+      customModalBody: document.getElementById("customModalBody"),
+      customModalActions: document.getElementById("customModalActions")
+    };
+
+    function showStorageError(msg) {
+      els.storageErrorText.textContent = msg;
+      els.storageErrorBanner.classList.remove("hidden");
+    }
+
+    function recomputeScore() {
+      let total = 0;
+      QUESTIONS.forEach((q) => {
+        if (state.submitted[q.id] && state.selected[q.id] === q.correct) {
+          total++;
+        }
+      });
+      state.score = total;
+      return total;
+    }
+
+    function getDifficultySummaryText() {
+      const order = ["Medium", "Hard", "Very Hard"];
+      const counts = {};
+      QUESTIONS.forEach((q) => {
+        counts[q.difficulty] = (counts[q.difficulty] || 0) + 1;
+      });
+      const parts = [];
+      order.forEach((lvl) => {
+        if (counts[lvl]) parts.push(`${counts[lvl]} ${lvl}`);
+      });
+      Object.keys(counts).forEach((lvl) => {
+        if (!order.includes(lvl)) parts.push(`${counts[lvl]} ${lvl}`);
+      });
+      if (parts.length <= 1) return `${QUESTIONS.length} USMLE-Style Single-Best-Answer Questions`;
+      const last = parts.pop();
+      return `${QUESTIONS.length} USMLE-Style Single-Best-Answer Questions • ${parts.join(", ")} & ${last} Questions`;
+    }
+
+    function getDiffStyle(diff) {
+      return DIFFICULTY_STYLES[diff] || {
+        cardBadge: "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200",
+        pillBadge: "px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-900",
+        pctText: "text-xs font-bold text-indigo-700",
+        barColor: "bg-indigo-600"
+      };
+    }
+
+    /**
+     * Load Saved State from localStorage (supports both object & legacy array formats)
+     */
+    function loadStateFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
+
+        if (typeof parsed.currentIndex === "number" && parsed.currentIndex >= 0 && parsed.currentIndex < QUESTIONS.length) {
+          state.currentIndex = parsed.currentIndex;
+        }
+
+        // Support new object-keyed format
+        if (parsed.selected && typeof parsed.selected === "object" && !Array.isArray(parsed.selected)) {
+          state.selected = parsed.selected;
+        } else if (Array.isArray(parsed.selectedAnswers)) {
+          parsed.selectedAnswers.forEach((val, idx) => {
+            if (typeof val === "number" && QUESTIONS[idx]) {
+              state.selected[QUESTIONS[idx].id] = val;
+            }
+          });
+        }
+
+        if (parsed.submitted && typeof parsed.submitted === "object" && !Array.isArray(parsed.submitted)) {
+          state.submitted = parsed.submitted;
+        } else if (Array.isArray(parsed.submitted)) {
+          parsed.submitted.forEach((val, idx) => {
+            if (val && QUESTIONS[idx]) {
+              state.submitted[QUESTIONS[idx].id] = true;
+            }
+          });
+        }
+
+        if (typeof parsed.completed === "boolean") {
+          state.isFinalView = parsed.completed;
+        }
+
+        recomputeScore();
+
+        const hasActivity =
+          state.currentIndex > 0 ||
+          state.isFinalView ||
+          Object.keys(state.selected).length > 0 ||
+          Object.keys(state.submitted).length > 0;
+
+        if (hasActivity) {
+          resumeSnapshot = JSON.parse(JSON.stringify({
+            currentIndex: state.currentIndex,
+            selected: state.selected,
+            submitted: state.submitted,
+            score: state.score,
+            isFinalView: state.isFinalView
+          }));
+          const answeredCount = Object.keys(state.submitted).length;
+          const locationText = state.isFinalView
+            ? "Final Results Screen"
+            : `Question ${state.currentIndex + 1} of ${QUESTIONS.length}`;
+          els.resumeBannerText.innerHTML = `<strong class="font-bold">Saved progress detected:</strong> ${escapeHtml(locationText)} • Score: ${state.score} / ${answeredCount}.`;
+          els.resumeBanner.classList.remove("hidden");
+        }
+        return true;
+      } catch (err) {
+        showStorageError("Warning: Unable to read saved progress from browser storage (" + (err && err.message ? err.message : "storage blocked") + ").");
+        return false;
+      }
+    }
+
+    /**
+     * Save Current State to localStorage
+     */
+    function saveStateToStorage() {
+      try {
+        recomputeScore();
+        const payload = {
+          currentIndex: state.currentIndex,
+          selected: state.selected,
+          submitted: state.submitted,
+          score: state.score,
+          completed: state.isFinalView
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        showStorageError("Warning: Failed to save progress to browser storage (" + (err && err.message ? err.message : "storage unavailable") + ").");
+      }
+    }
+
+    /**
+     * Clear Saved State from localStorage
+     */
+    function clearStateFromStorage() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        showStorageError("Warning: Could not clear saved progress from browser storage (" + (err && err.message ? err.message : "storage blocked") + ").");
+      }
+    }
+
+    /**
+     * Render Active Question View
+     */
+    function renderCurrentQuestion() {
+      const total = QUESTIONS.length;
+      const q = QUESTIONS[state.currentIndex];
+      const submittedTotal = Object.keys(state.submitted).length;
+      const allSubmitted = submittedTotal === total;
+      const selectedIdx = state.selected[q.id];
+      const hasSelection = typeof selectedIdx === "number";
+      const isLocked = Boolean(state.submitted[q.id]);
+      const currentScore = recomputeScore();
+
+      // Header Progress Indicators
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.questionPositionPill.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      els.submittedCountPill.textContent = `${submittedTotal} / ${total} Answered`;
+      els.runningScorePill.textContent = `Score: ${currentScore} / ${submittedTotal}`;
+      els.headerProgressFill.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      els.toggleNavigatorLabel.textContent = state.isNavigatorOpen
+        ? `Hide Grid (1–${total})`
+        : `Question Grid (1–${total})`;
+      els.navigatorDrawerTitle.textContent = `Jump to Question (1–${total})`;
+
+      if (allSubmitted) {
+        els.viewResultsHeaderBtn.classList.remove("hidden");
+      } else {
+        els.viewResultsHeaderBtn.classList.add("hidden");
+      }
+
+      // Card Header Badges
+      els.cardNumberBadge.textContent = `Question ${q.id} of ${total}`;
+      els.cardTopicBadge.textContent = q.lesson;
+
+      const diffStyle = getDiffStyle(q.difficulty);
+      els.cardDifficultyBadge.textContent = q.difficulty;
+      els.cardDifficultyBadge.className = diffStyle.cardBadge;
+
+      if (isLocked) {
+        const isCorrect = selectedIdx === q.correct;
+        els.cardLockStatusBadge.textContent = isCorrect ? "Locked • Correct" : "Locked • Incorrect";
+        els.cardLockStatusBadge.className = isCorrect
+          ? "text-xs font-bold text-emerald-700"
+          : "text-xs font-bold text-rose-700";
+      } else if (hasSelection) {
+        els.cardLockStatusBadge.textContent = `Option ${LETTERS[selectedIdx]} selected (Unlocked)`;
+        els.cardLockStatusBadge.className = "text-xs font-semibold text-blue-700";
+      } else {
+        els.cardLockStatusBadge.textContent = "Select an option below";
+        els.cardLockStatusBadge.className = "text-xs font-medium text-slate-500";
+      }
+
+      // Render Question Stem
+      els.questionStemText.textContent = q.stem;
+
+      // Render Option Buttons (A–E)
+      els.optionsList.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = selectedIdx === idx;
+        const isCorrectOpt = q.correct === idx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+        let cardClass = "option-btn w-full text-left p-4 rounded-xl border flex items-start justify-between gap-3 focus:outline-none ";
+        let badgeClass = "w-7 h-7 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ";
+        let statusTagHtml = "";
+
+        if (!isLocked) {
+          if (isSelected) {
+            cardClass += "border-2 border-indigo-600 bg-indigo-50/75 shadow-2xs focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-indigo-600 text-white";
+            statusTagHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 shrink-0">Selected</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-slate-100 text-slate-700 border border-slate-200";
+          }
+        } else {
+          btn.classList.add("cursor-default");
+          if (isCorrectOpt) {
+            cardClass += "border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950";
+            badgeClass += "bg-emerald-600 text-white";
+            statusTagHtml = isSelected
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Your Choice</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>`;
+          } else if (isSelected && !isCorrectOpt) {
+            cardClass += "border-2 border-rose-500 bg-rose-50/90 text-rose-950";
+            badgeClass += "bg-rose-600 text-white";
+            statusTagHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Choice</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white/75 text-slate-500";
+            badgeClass += "bg-slate-100 text-slate-500 border border-slate-200";
+          }
+        }
+
+        btn.className = cardClass;
+        btn.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <span class="${badgeClass}">${letter}</span>
+            <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(optText)}</span>
+          </div>
+          ${statusTagHtml}
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => {
+            state.selected[q.id] = idx;
+            els.resumeBanner.classList.add("hidden");
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+        }
+
+        els.optionsList.appendChild(btn);
+      });
+
+      // Pre-Submission Helper Hint vs Post-Submission Explanation Panel
+      if (!isLocked) {
+        els.feedbackContainer.classList.add("hidden");
+        if (hasSelection) {
+          els.selectionHintText.textContent = `Selected Option ${LETTERS[selectedIdx]} — change freely anytime before pressing "Submit Answer".`;
+          els.selectionHintText.className = "text-indigo-700 font-medium";
+        } else {
+          els.selectionHintText.textContent = "Choose an option (A–E), then press Submit Answer to lock and view the explanation.";
+          els.selectionHintText.className = "text-slate-500";
+        }
+      } else {
+        els.selectionHintText.textContent = "";
+        els.feedbackContainer.classList.remove("hidden");
+
+        const isCorrect = selectedIdx === q.correct;
+        const correctLetter = LETTERS[q.correct];
+        const correctOptText = q.options[q.correct];
+
+        if (isCorrect) {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = "Correct";
+          els.feedbackBannerSub.textContent = `Option ${correctLetter} is correct.`;
+        } else {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-rose-300 bg-rose-50 text-rose-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = `Incorrect — Correct Answer: ${correctLetter}`;
+          els.feedbackBannerSub.textContent = `You chose Option ${LETTERS[selectedIdx]}. Review the explanation and source page below.`;
+        }
+
+        els.feedbackPageBadge.textContent = q.page;
+        els.explanationCorrectAnswer.textContent = `${correctLetter}) ${correctOptText}`;
+        els.explanationPagePill.textContent = `Source: ${q.page}`;
+        els.explanationBodyText.textContent = q.explanation;
+      }
+
+      // Bottom Footer Button Visibility & State
+      els.prevQuestionBtn.disabled = state.currentIndex === 0;
+
+      if (!isLocked) {
+        els.submitAnswerBtn.classList.remove("hidden");
+        els.submitAnswerBtn.disabled = !hasSelection;
+        els.nextQuestionBtn.classList.add("hidden");
+        els.finishScoreBtn.classList.add("hidden");
+      } else {
+        els.submitAnswerBtn.classList.add("hidden");
+        const isLastQuestion = state.currentIndex === total - 1;
+        if (isLastQuestion || allSubmitted) {
+          els.finishScoreBtn.classList.remove("hidden");
+          if (!isLastQuestion && allSubmitted) {
+            els.nextQuestionBtn.classList.remove("hidden");
+          } else {
+            els.nextQuestionBtn.classList.add("hidden");
+          }
+        } else {
+          els.finishScoreBtn.classList.add("hidden");
+          els.nextQuestionBtn.classList.remove("hidden");
+        }
+      }
+
+      // Sync Question Grid
+      renderNavigatorGrid();
+    }
+
+    /**
+     * Render Collapsible Navigator Grid
+     */
+    function renderNavigatorGrid() {
+      els.navigatorGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const selectedIdx = state.selected[q.id];
+        const isSubmitted = Boolean(state.submitted[q.id]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+
+        let classes = "h-9 rounded-lg text-xs font-bold border transition flex items-center justify-center focus:outline-none ";
+        if (isSubmitted) {
+          if (selectedIdx === q.correct) {
+            classes += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 ";
+          } else {
+            classes += "bg-rose-600 text-white border-rose-600 hover:bg-rose-700 ";
+          }
+        } else if (typeof selectedIdx === "number") {
+          classes += "bg-blue-100 text-blue-900 border-blue-400 hover:bg-blue-200 ";
+        } else {
+          classes += "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 ";
+        }
+
+        if (isCurrent) {
+          classes += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+
+        btn.className = classes;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+        });
+
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Lock & Submit Current Question
+     */
+    function submitCurrentQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      if (state.submitted[q.id]) return;
+      if (typeof state.selected[q.id] !== "number") return;
+
+      state.submitted[q.id] = true;
+      els.resumeBanner.classList.add("hidden");
+      saveStateToStorage();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Request Transition to Final Score Dashboard
+     */
+    function requestFinalDashboard() {
+      const unsubmittedIndices = [];
+      QUESTIONS.forEach((q, idx) => {
+        if (!state.submitted[q.id]) {
+          unsubmittedIndices.push(idx);
+        }
+      });
+
+      if (unsubmittedIndices.length > 0) {
+        const firstMissingNum = QUESTIONS[unsubmittedIndices[0]].id;
+        showModal({
+          title: "Unsubmitted Questions Remaining",
+          body: `You have answered ${QUESTIONS.length - unsubmittedIndices.length} of ${QUESTIONS.length} questions (${unsubmittedIndices.length} unsubmitted). Unsubmitted questions are counted as incorrect on the final score dashboard.`,
+          actions: [
+            {
+              label: `Jump to Q${firstMissingNum}`,
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition",
+              onClick: () => {
+                state.currentIndex = unsubmittedIndices[0];
+                saveStateToStorage();
+                renderCurrentQuestion();
+              }
+            },
+            {
+              label: "Keep Reviewing",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Finish & View Score",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition",
+              onClick: showFinalDashboard
+            }
+          ]
+        });
+      } else {
+        showFinalDashboard();
+      }
+    }
+
+    /**
+     * Compute Metrics & Display Final Score Dashboard
+     */
+    function showFinalDashboard() {
+      state.isFinalView = true;
+      els.resumeBanner.classList.add("hidden");
+      saveStateToStorage();
+
+      // Update Header
+      els.headerSubtitle.textContent = "Final Score Report • Difficulty & Lesson Mastery Breakdown";
+      els.headerStatsGroup.classList.add("hidden");
+      els.headerProgressTrack.classList.add("hidden");
+
+      // Switch Views
+      els.examView.classList.add("hidden");
+      els.resultsView.classList.remove("hidden");
+
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+      let totalUnsubmitted = 0;
+
+      const diffOrder = ["Medium", "Hard", "Very Hard"];
+      const diffStats = {};
+      diffOrder.forEach((d) => {
+        diffStats[d] = { correct: 0, total: 0 };
+      });
+
+      const lessonStats = {};
+      LESSONS_ORDER.forEach((t) => {
+        lessonStats[t] = { correct: 0, total: 0 };
+      });
+
+      const missedQuestions = [];
+
+      QUESTIONS.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const sel = state.selected[q.id];
+        const isCorrect = isSub && sel === q.correct;
+
+        if (!isSub) {
+          totalUnsubmitted++;
+          missedQuestions.push(q);
+        } else if (isCorrect) {
+          totalCorrect++;
+        } else {
+          totalIncorrect++;
+          missedQuestions.push(q);
+        }
+
+        if (!diffStats[q.difficulty]) {
+          diffStats[q.difficulty] = { correct: 0, total: 0 };
+        }
+        diffStats[q.difficulty].total++;
+        if (isCorrect) diffStats[q.difficulty].correct++;
+
+        if (!lessonStats[q.lesson]) {
+          lessonStats[q.lesson] = { correct: 0, total: 0 };
+        }
+        lessonStats[q.lesson].total++;
+        if (isCorrect) lessonStats[q.lesson].correct++;
+      });
+
+      const overallPct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+
+      els.finalScoreHeadline.textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      els.finalPercentageBadge.textContent = `${overallPct}%`;
+
+      if (overallPct >= 85) {
+        els.finalPerformanceNote.textContent = "Exceptional mastery of Ocular Physiology across Optics, Cornea, Aqueous Humor, Lens, Retina, Color Vision, and Visual Pathways.";
+      } else if (overallPct >= 70) {
+        els.finalPerformanceNote.textContent = "Solid command of Ocular Physiology. Review the missed questions below to close remaining gaps.";
+      } else {
+        els.finalPerformanceNote.textContent = "Review each missed question and its source page reference below before retaking the exam.";
+      }
+
+      // Render Difficulty Tier Cards + Response Breakdown Card
+      els.difficultyBreakdownGrid.innerHTML = "";
+      const activeDiffs = Object.keys(diffStats).filter((d) => diffStats[d].total > 0);
+      const totalCards = activeDiffs.length + 1;
+      els.difficultyBreakdownGrid.className = totalCards >= 4
+        ? "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200"
+        : "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200";
+
+      activeDiffs.forEach((diffName) => {
+        const st = diffStats[diffName];
+        const dStyle = getDiffStyle(diffName);
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(diffName)}</span>
+            <span class="${dStyle.pillBadge}">${st.total} Total</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <p class="text-xl font-extrabold text-slate-900">${st.correct} / ${st.total}</p>
+            <span class="${dStyle.pctText}">${pct}%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+            <div class="${dStyle.barColor} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        els.difficultyBreakdownGrid.appendChild(card);
+      });
+
+      // Overall Response Summary Card
+      const summaryCard = document.createElement("div");
+      summaryCard.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between";
+      summaryCard.innerHTML = `
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Response Breakdown</span>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Correct Answers</span>
+            <span class="font-bold text-emerald-700">${totalCorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Incorrect Answers</span>
+            <span class="font-bold text-rose-600">${totalIncorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Unsubmitted</span>
+            <span class="font-bold text-slate-500">${totalUnsubmitted}</span>
+          </div>
+        </div>
+      `;
+      els.difficultyBreakdownGrid.appendChild(summaryCard);
+
+      els.wrongCountHeading.textContent = missedQuestions.length;
+
+      // Render Lesson Breakdown Cards
+      els.topicBreakdownGrid.innerHTML = "";
+      Object.entries(lessonStats).forEach(([lessonName, stats]) => {
+        if (stats.total === 0) return;
+        const pct = Math.round((stats.correct / stats.total) * 100);
+        const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-teal-500" : "bg-rose-500";
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-slate-800">${escapeHtml(lessonName)}</span>
+            <span class="text-xs font-extrabold text-slate-900 shrink-0">${stats.correct}/${stats.total} (${pct}%)</span>
+          </div>
+          <div class="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
+            <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        els.topicBreakdownGrid.appendChild(card);
+      });
+
+      // Render "Questions You Got Wrong" List
+      renderWrongQuestionsList(missedQuestions);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Render Dedicated "Questions You Got Wrong" Review List
+     */
+    function renderWrongQuestionsList(missedQuestions) {
+      els.wrongReviewCards.innerHTML = "";
+
+      if (missedQuestions.length === 0) {
+        els.wrongReviewCards.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h4 class="text-xl font-extrabold text-emerald-950">Perfect Score — ${QUESTIONS.length} / ${QUESTIONS.length} (100%)!</h4>
+            <p class="text-sm text-emerald-800 max-w-lg mx-auto">
+              You answered every single question correctly across every difficulty level. Click "Return to Questions" above anytime to review all ${QUESTIONS.length} items.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      missedQuestions.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const selIdx = state.selected[q.id];
+        const correctLetter = LETTERS[q.correct];
+        const dStyle = getDiffStyle(q.difficulty);
+
+        const statusPillHtml = isSub
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">✕ Incorrect</span>`
+          : `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Unsubmitted</span>`;
+
+        const diffPillHtml = `<span class="${dStyle.pillBadge}">${escapeHtml(q.difficulty)}</span>`;
+
+        const userWrongRowHtml = isSub
+          ? `
+            <div class="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/90 text-rose-950 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white">${LETTERS[selIdx]}</span>
+                <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[selIdx])}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Answer</span>
+            </div>
+          `
+          : `
+            <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 text-xs sm:text-sm font-semibold">
+              No answer was submitted for this question.
+            </div>
+          `;
+
+        const correctRowHtml = `
+          <div class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white">${correctLetter}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[q.correct])}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>
+          </div>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden";
+        card.innerHTML = `
+          <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Question ${q.id}</span>
+              ${diffPillHtml}
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(q.lesson)}</span>
+            </div>
+            <div>
+              ${statusPillHtml}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <p class="text-base text-slate-900 font-medium leading-relaxed mb-5">${escapeHtml(q.stem)}</p>
+
+            <div class="space-y-2.5 mb-5">
+              ${userWrongRowHtml}
+              ${correctRowHtml}
+            </div>
+
+            <!-- Explanation & Page Reference -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-sm">
+              <p class="text-slate-700 leading-relaxed flex-1">
+                <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(q.explanation)}
+              </p>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shrink-0 self-start">
+                ${escapeHtml(q.page)}
+              </span>
+            </div>
+          </div>
+        `;
+
+        els.wrongReviewCards.appendChild(card);
+      });
+    }
+
+    /**
+     * Return from Results Dashboard to Single-Question Review
+     */
+    function returnToQuestionView() {
+      state.isFinalView = false;
+      saveStateToStorage();
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Reset Exam State & Clear localStorage
+     */
+    function resetExamCompletely() {
+      state.currentIndex = 0;
+      state.selected = {};
+      state.submitted = {};
+      state.score = 0;
+      state.isFinalView = false;
+      resumeSnapshot = null;
+
+      els.resumeBanner.classList.add("hidden");
+      clearStateFromStorage();
+      saveStateToStorage();
+
+      els.headerSubtitle.textContent = getDifficultySummaryText();
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Custom Modal Dialog (No browser alert/confirm)
+     */
+    function showModal({ title, body, actions }) {
+      els.customModalTitle.textContent = title;
+      els.customModalBody.textContent = body;
+      els.customModalActions.innerHTML = "";
+
+      actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = act.label;
+        btn.className = act.className;
+        btn.addEventListener("click", () => {
+          hideModal();
+          if (act.onClick) act.onClick();
+        });
+        els.customModalActions.appendChild(btn);
+      });
+
+      els.customModal.classList.remove("hidden");
+    }
+
+    function hideModal() {
+      els.customModal.classList.add("hidden");
+    }
+
+    /**
+     * Escape HTML Entities Safely
+     */
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Event Listeners
+     */
+    els.toggleNavigatorBtn.addEventListener("click", () => {
+      state.isNavigatorOpen = !state.isNavigatorOpen;
+      els.toggleNavigatorBtn.setAttribute("aria-expanded", String(state.isNavigatorOpen));
+      if (state.isNavigatorOpen) {
+        els.navigatorDrawer.classList.remove("hidden");
+        els.toggleNavigatorLabel.textContent = `Hide Grid (1–${QUESTIONS.length})`;
+      } else {
+        els.navigatorDrawer.classList.add("hidden");
+        els.toggleNavigatorLabel.textContent = `Question Grid (1–${QUESTIONS.length})`;
+      }
+    });
+
+    els.resumeJumpBtn.addEventListener("click", () => {
+      if (resumeSnapshot) {
+        state.currentIndex = resumeSnapshot.currentIndex;
+        state.selected = JSON.parse(JSON.stringify(resumeSnapshot.selected));
+        state.submitted = JSON.parse(JSON.stringify(resumeSnapshot.submitted));
+        state.isFinalView = Boolean(resumeSnapshot.isFinalView);
+        recomputeScore();
+      }
+      els.resumeBanner.classList.add("hidden");
+      if (state.isFinalView) {
+        showFinalDashboard();
+      } else {
+        renderCurrentQuestion();
+      }
+    });
+
+    els.prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.submitAnswerBtn.addEventListener("click", submitCurrentQuestion);
+
+    els.nextQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.finishScoreBtn.addEventListener("click", requestFinalDashboard);
+    els.viewResultsHeaderBtn.addEventListener("click", showFinalDashboard);
+    els.backToQuestionsBtn.addEventListener("click", returnToQuestionView);
+
+    els.topResetBtn.addEventListener("click", () => {
+      showModal({
+        title: "Restart Exam?",
+        body: "Are you sure you want to restart the exam? This will permanently delete all your saved progress, selected answers, and current score.",
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Yes, Delete & Restart",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.retakeExamBtn.addEventListener("click", () => {
+      showModal({
+        title: "Retake Exam from Question 1?",
+        body: `Your previous score and saved answers will be cleared so you can take the full ${QUESTIONS.length}-question exam fresh.`,
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Retake Exam",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.customModal.addEventListener("click", (e) => {
+      if (e.target === els.customModal) hideModal();
+    });
+
+    /**
+     * Keyboard Shortcuts:
+     * - A–E or 1–5: Select option (when unsubmitted)
+     * - Enter: Submit Answer (when unsubmitted & selected) or advance / finish (when submitted)
+     * - ArrowLeft / ArrowRight: Move between questions
+     */
+    document.addEventListener("keydown", (e) => {
+      if (!els.customModal.classList.contains("hidden")) {
+        if (e.key === "Escape") hideModal();
+        return;
+      }
+      if (state.isFinalView) return;
+
+      const q = QUESTIONS[state.currentIndex];
+      const isLocked = Boolean(state.submitted[q.id]);
+      const key = e.key.toUpperCase();
+
+      if (!isLocked) {
+        if (["A", "B", "C", "D", "E"].includes(key)) {
+          state.selected[q.id] = LETTERS.indexOf(key);
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+        if (["1", "2", "3", "4", "5"].includes(e.key)) {
+          state.selected[q.id] = Number(e.key) - 1;
+          els.resumeBanner.classList.add("hidden");
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+      }
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!isLocked && typeof state.selected[q.id] === "number") {
+          submitCurrentQuestion();
+        } else if (isLocked) {
+          const allSubmitted = Object.keys(state.submitted).length === QUESTIONS.length;
+          if (state.currentIndex === QUESTIONS.length - 1 || allSubmitted) {
+            requestFinalDashboard();
+          } else {
+            state.currentIndex++;
+            els.resumeBanner.classList.add("hidden");
+            saveStateToStorage();
+            renderCurrentQuestion();
+          }
+        }
+      } else if (e.key === "ArrowRight" && state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex--;
+        els.resumeBanner.classList.add("hidden");
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    // Initialize Application
+    const loadedOk = loadStateFromStorage();
+    if (!loadedOk) {
+      saveStateToStorage();
+    }
+    if (state.isFinalView) {
+      showFinalDashboard();
+    } else {
+      renderCurrentQuestion();
+    }
+  </script>
+</body>
+</html>

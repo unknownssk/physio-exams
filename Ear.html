@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ear Physiology Exam — Hearing &amp; Vestibular Apparatus</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-btn {
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:not(:disabled):active {
+      transform: scale(0.996);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-950">
+
+  <!-- ==================== STICKY TOP EXAM HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-snug">
+              Physiology of Hearing &amp; Vestibular Apparatus
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400">
+              36 Single-Best-Answer Questions • Source: Ear.pdf (Pages 179–204)
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Progress Pills (Exam Mode) -->
+        <div id="headerStatsGroup" class="flex items-center justify-between lg:justify-end gap-2.5 pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-800 shrink-0">
+          <span id="questionPositionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300">
+            Question 1 of 36
+          </span>
+          <span id="submittedCountPill" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-700/60 text-xs font-semibold text-indigo-200">
+            0 / 36 Answered
+          </span>
+          <span id="runningScorePill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-300">
+            Score: 0 / 0
+          </span>
+        </div>
+      </div>
+
+      <!-- Continuous Progress Bar -->
+      <div id="headerProgressTrack" class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="headerProgressFill" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 2.78%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Storage Error Alert Banner -->
+    <div id="storageErrorBanner" class="hidden mb-5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-4 py-3.5 text-xs sm:text-sm font-semibold shadow-2xs animate-reveal" role="alert">
+      <span id="storageErrorText">Warning: Browser localStorage failed. Your exam progress cannot be saved automatically on this browser.</span>
+    </div>
+
+    <!-- Resume Saved Progress Banner -->
+    <div id="resumeBanner" class="hidden mb-5 rounded-xl border border-indigo-200 bg-indigo-50/90 text-indigo-950 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs animate-reveal" role="region" aria-label="Resume saved exam">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0"></span>
+        <span id="resumeText" class="text-xs sm:text-sm font-semibold">Saved progress restored.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="resumeBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          Resume
+        </button>
+        <button
+          id="dismissResumeBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition focus:outline-none focus:ring-2 focus:ring-slate-400"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. SINGLE-QUESTION EXAM VIEW ==================== -->
+    <section id="examView" class="space-y-5">
+
+      <!-- Top Utility Toolbar: Question Grid Toggle, Shortcuts & Reset Exam -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="toggleNavigatorBtn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span id="toggleNavigatorLabel">Question Grid (1–36)</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            Keys:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">A–E</kbd> /
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">1–5</kbd> select •
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">Enter</kbd> submit/next
+          </span>
+
+          <button
+            id="viewResultsHeaderBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            View Results
+          </button>
+
+          <button
+            id="topResetBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator Grid -->
+      <div id="navigatorDrawer" class="hidden bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 id="navigatorHeading" class="text-sm font-bold text-slate-800">Jump to Question (1–36)</h2>
+          <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Unanswered
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> Selected
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Locked Correct
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Locked Wrong
+            </span>
+          </div>
+        </div>
+        <div id="navigatorGrid" class="grid grid-cols-6 sm:grid-cols-9 lg:grid-cols-12 gap-2"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Top Metadata Bar -->
+        <div class="bg-slate-50/90 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cardNumberBadge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Question 1 of 36
+            </span>
+            <span id="cardDifficultyBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold">
+              Medium
+            </span>
+            <span id="cardTopicBadge" class="hidden px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold"></span>
+          </div>
+
+          <div id="cardLockStatusBadge" class="text-xs font-medium text-slate-500">
+            Select an option below
+          </div>
+        </div>
+
+        <!-- Question Stem & Interactive Options Body -->
+        <div class="p-5 sm:p-8">
+          <p id="questionStemText" class="text-base sm:text-[17px] text-slate-900 font-medium leading-relaxed mb-6"></p>
+
+          <!-- Options List (A–E) -->
+          <div id="optionsList" class="space-y-3" role="radiogroup" aria-labelledby="questionStemText"></div>
+
+          <!-- Pre-Submission Helper Prompt -->
+          <div id="selectionHintBar" class="mt-4 min-h-[22px] flex items-center justify-between text-xs">
+            <span id="selectionHintText" class="text-slate-500"></span>
+          </div>
+
+          <!-- Post-Submission Immediate Feedback & Explanation Panel -->
+          <div id="feedbackContainer" class="hidden mt-6 space-y-4 animate-reveal">
+            <!-- Correct / Incorrect Status Banner -->
+            <div id="feedbackBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="feedbackBannerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+                <div>
+                  <p id="feedbackBannerTitle" class="text-sm sm:text-base font-bold"></p>
+                  <p id="feedbackBannerSub" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+              </div>
+              <span id="feedbackPageBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-800 border border-slate-300/80 shrink-0 shadow-2xs"></span>
+            </div>
+
+            <!-- Detailed Explanation Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">
+                  Correct Answer: <span id="explanationCorrectAnswer" class="text-emerald-700"></span>
+                </p>
+                <span id="explanationPagePill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold"></span>
+              </div>
+              <p id="explanationBodyText" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bottom Navigation & Action Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-7 py-4 flex items-center justify-between gap-3">
+          <button
+            id="prevQuestionBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Submit Answer Button (Shown before current question is submitted) -->
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-2xs transition"
+            >
+              Submit Answer
+            </button>
+
+            <!-- Next Question Button (Shown after current question is submitted when not all submitted) -->
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-2xs transition"
+            >
+              Next Question →
+            </button>
+
+            <!-- Finish & View Score Button (Shown on last question after submit, or whenever all are submitted) -->
+            <button
+              id="finishScoreBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs transition"
+            >
+              Finish &amp; View Score →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. FINAL SCORE DASHBOARD VIEW ==================== -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Top Score Banner Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-6 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-2.5">
+              Final Exam Score Report
+            </span>
+            <div class="flex items-baseline gap-3.5">
+              <h2 id="finalScoreHeadline" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                0 / 36
+              </h2>
+              <span id="finalPercentageBadge" class="px-3 py-1 rounded-full bg-white/10 text-teal-300 text-base sm:text-lg font-bold">
+                0%
+              </span>
+            </div>
+            <p id="finalPerformanceNote" class="text-sm text-slate-300 mt-2">
+              Performance breakdown across difficulty tiers and all exam questions.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              id="backToQuestionsBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            >
+              ← Return to Questions
+            </button>
+            <button
+              id="retakeExamBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition"
+            >
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty Breakdown & Response Summary -->
+        <div id="breakdownCardsGrid" class="p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200">
+          <!-- Dynamic Difficulty Tier Cards Injected Here -->
+
+          <!-- Overall Response Summary Card -->
+          <div id="responseSummaryCard" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Response Breakdown</span>
+            <div class="space-y-1.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-medium">Correct Answers</span>
+                <span id="summaryCorrectVal" class="font-bold text-emerald-700">0</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-medium">Incorrect Answers</span>
+                <span id="summaryIncorrectVal" class="font-bold text-rose-600">0</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-medium">Unsubmitted</span>
+                <span id="summaryUnsubmittedVal" class="font-bold text-slate-500">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Topic Breakdown (Shown only when questions include topic metadata) -->
+        <div id="topicBreakdownSection" class="hidden p-5 sm:p-7 bg-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3.5">Topic Breakdown</h3>
+          <div id="topicBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Questions You Got Wrong Dedicated Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">
+            Questions You Got Wrong (<span id="wrongCountHeading">0</span>)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Every missed or unsubmitted item listed in numerical order with your choice, correct answer, and source page reference.
+          </p>
+        </div>
+      </div>
+
+      <div id="wrongReviewCards" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (No browser alert/confirm) ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-reveal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="customModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="customModalBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="customModalActions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT QUESTION BANK & APP CONTROLLER ==================== -->
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "ear_exam_v1";
+    const LETTERS = ["A", "B", "C", "D", "E"];
+    const EXAM_SUBTITLE_DEFAULT = "36 Single-Best-Answer Questions • Source: Ear.pdf (Pages 179–204)";
+
+    /**
+     * VERBATIM 36-QUESTION BANK FROM Ear.html
+     */
+    const QUESTIONS = [
+      {
+        "id": 1,
+        "difficulty": "Medium",
+        "page": "Page 179 (PDF p. 1)",
+        "stem": "During a psychoacoustic test, a listener easily detects a soft pure tone in a quiet booth. When a continuous background tone is played at the same time, the listener can no longer hear the soft tone. Which mechanism accounts for this auditory suppression?",
+        "options": [
+          "Rapid depletion of potassium ions inside the scala vestibuli perilymph",
+          "Downward displacement of Reissner's membrane closing hair cell channels",
+          "Absolute refractory period of previously stimulated auditory nerve fibers",
+          "Detachment of hair cell stereocilia from the overlying tectorial membrane",
+          "Reflex contraction of the stapedius muscle pulling the stapes outward"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "Masking occurs when one sound reduces or abolishes the ability to hear another sound. This happens because auditory nerve fibers already activated by the first sound are in their absolute refractory period and cannot fire for the second sound."
+      },
+      {
+        "id": 2,
+        "difficulty": "Hard",
+        "page": "Pages 180 & 183 (PDF pp. 2 & 5)",
+        "stem": "A 6-year-old boy with a common cold develops acute ear pain and muffled hearing. Otoscopy reveals an intact eardrum with a distorted cone of light caused by inward retraction. Which sequence of events produced these findings?",
+        "options": [
+          "Auditory tube block causes middle ear air absorption and drum retraction",
+          "Horizontal auditory tube widening lets nasopharyngeal air overinflate the middle ear",
+          "Loss of canal antiseptic earwax lowers air temperature below thirty-seven degrees",
+          "Tensor tympani paralysis relaxes the malleus handle and abolishes acoustic damping",
+          "Round window fixation blocks excess perilymph waves inside the scala vestibuli"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "When a common cold blocks the Eustachian tube, trapped air in the middle ear is absorbed, sucking the tympanic membrane inward. This inward retraction alters the otoscopic cone of light, causes pain, and impairs drum mobility, producing conductive deafness."
+      },
+      {
+        "id": 3,
+        "difficulty": "Medium",
+        "page": "Page 180 (PDF p. 2)",
+        "stem": "A 24-year-old man presents with acute right ear pain after a slap to the side of his head. Otoscopic inspection shows loss of the normal glistening appearance and absence of the cone of light on the affected membrane. Which functional property normally characterizes this intact structure?",
+        "options": [
+          "Maintaining canal sterility through continuous antiseptic cerumen secretion",
+          "Vibrating continuously at one fixed natural resonant frequency of oscillation",
+          "Prolonging sound echoes after external acoustic waves have completely stopped",
+          "Acting as a highly damped transducer without a natural frequency",
+          "Concentrating air pressure waves directly onto the secondary round window"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "A normal tympanic membrane is glistening with a cone of light, both of which disappear when it ruptures. Functionally, it acts like a microphone diaphragm—it is aperiodic (has no natural frequency), resonates with the incoming sound frequency, and is highly damped so it stops vibrating immediately when sound stops."
+      },
+      {
+        "id": 4,
+        "difficulty": "Very Hard",
+        "page": "Pages 179, 181–183 & 187 (PDF pp. 1, 3–5 & 9)",
+        "stem": "Following traumatic disruption of the middle ear ossicles, a patient relies solely on airborne sound waves reaching the secondary tympanic membrane. Which combination of threshold changes best characterizes his residual hearing?",
+        "options": [
+          "Unchanged air-conduction threshold accompanied by absent bone conduction on the skull",
+          "Markedly elevated threshold overall with loss of peak sensitivity at 1000–4000 Hz",
+          "Selective preservation of ultrasonic perception above 20,000 Hz via oval window motion",
+          "Normal hearing threshold at 1000 Hz with selective deafness below 20 Hz",
+          "Preserved twenty-two-fold pressure gain with hyperacusis between 1000 and 4000 Hz"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Without the eardrum and ossicles, sound travels weakly via the air route to the round window, losing the 22-fold amplification needed to overcome perilymph inertia. Because optimum sensitivity of the eardrum and ossicles normally occurs at 1000–4000 Hz, losing them abolishes that peak discrimination band."
+      },
+      {
+        "id": 5,
+        "difficulty": "Hard",
+        "page": "Pages 182–183 (PDF pp. 4–5)",
+        "stem": "Two workers are exposed to equally intense 130 dB noises: one hears an unexpected single rifle blast, while the other works beside a turbine whose roar builds gradually over two seconds. Why does the first worker suffer far greater permanent cochlear damage?",
+        "options": [
+          "Sudden blasts paralyze the outer hair cell cholinergic efferent nerve endings",
+          "Sustained noise selectively fatigues the high-threshold basal cochlear hair cells",
+          "Rapid-onset sound bypasses the ossicular lever and strikes the round window",
+          "Gradual noise opens the auditory tube to vent excess cochlear perilymph pressure",
+          "Reflex latency delays middle ear muscle contraction during sudden blasts"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "The tympanic (acoustic) reflex protects the cochlea by contracting the tensor tympani and stapedius muscles during loud sounds. Because total reflex time and muscle latent period create a delay, sudden-onset blasts like gunshots reach the cochlea before the muscles contract."
+      },
+      {
+        "id": 6,
+        "difficulty": "Medium",
+        "page": "Page 181 (PDF p. 3)",
+        "stem": "A middle ear prosthesis restores the normal 17:1 surface area ratio between the eardrum and stapes footplate, but eliminates the mechanical lever advantage of the ossicular chain. Compared with the normal 22-fold gain, how does this modification affect pressure amplification at the oval window?",
+        "options": [
+          "Pressure amplification drops from twenty-two times to seventeen times",
+          "Pressure amplification drops from twenty-two times to thirteen times overall",
+          "Pressure amplification increases from twenty-two times to thirty-four times",
+          "Pressure amplification remains unchanged at twenty-two times across the window",
+          "Pressure amplification falls completely to zero at the oval window"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "Normal middle ear pressure amplification is 22-fold, calculated by multiplying the 17-fold surface area ratio (tympanic membrane to stapes footplate) by the 1.3-fold ossicular lever factor. Removing the 1.3-fold lever action leaves a 17-fold pressure gain."
+      },
+      {
+        "id": 7,
+        "difficulty": "Very Hard",
+        "page": "Pages 182–183 (PDF pp. 4–5)",
+        "stem": "A 45-year-old man develops a localized lesion that paralyzes his tensor tympani muscle while causing his auditory tube to remain continuously open. Which pair of symptoms will he experience?",
+        "options": [
+          "Liquid reflux during swallowing and fixation of the secondary tympanic membrane",
+          "Inward retraction of the eardrum during colds and absent stapedial reflex contraction",
+          "Annoying voice resonance in the ear and reduced drum tension",
+          "Painful barotrauma during airplane descent and sterile canal earwax accumulation",
+          "Complete sensorineural deafness and loss of the normal otoscopic cone of light"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "The tensor tympani pulls the malleus handle inward to keep the eardrum continuously tense for optimal vibration, so paralysis reduces drum tension. Meanwhile, a continuously patent Eustachian tube allows the person's own voice to radiate into the ear, producing an annoying sensation while talking."
+      },
+      {
+        "id": 8,
+        "difficulty": "Hard",
+        "page": "Page 183 (PDF p. 5)",
+        "stem": "In an animal preparation, a researcher applies rigid bone cement to immobilize the secondary tympanic membrane while leaving the ossicular chain and stapes footplate fully mobile. What is the direct mechanical consequence when sound vibrates the oval window?",
+        "options": [
+          "Reissner's membrane ruptures upward into the vestibule during low-pitched tones",
+          "Air conduction through the middle ear cavity compensates completely for fixation",
+          "Excess perilymph waves cannot be absorbed, impairing basilar membrane motion",
+          "Endolymph leaks through the helicotrema into scala tympani, abolishing voltage",
+          "Pressure amplification across the ossicles increases beyond twenty-two times normal"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "The round window (secondary tympanic membrane) absorbs excess waves generated in the scala vestibuli perilymph when the basilar membrane moves. Fixation of this membrane prevents wave relief in the fluid-filled cochlea and causes hearing loss."
+      },
+      {
+        "id": 9,
+        "difficulty": "Medium",
+        "page": "Pages 184 & 187–188 (PDF pp. 6 & 9–10)",
+        "stem": "Researchers selectively destroy the specialized vascular epithelium lining the lateral wall of the middle cochlear chamber in an animal model. Subsequent fluid sampling from that chamber would most likely show which immediate change?",
+        "options": [
+          "Complete cessation of passive plasma diffusion into the scala vestibuli",
+          "Reversal of the resting electrical voltage inside the tunnel of Corti",
+          "Immediate detachment of the tectorial membrane from the spiral limbus",
+          "Marked rise in sodium concentration inside the scala tympani perilymph",
+          "Marked fall in potassium concentration inside the endolymph"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "The stria vascularis covers the lateral wall of the scala media and actively secretes potassium-rich endolymph (135 mEq/L K+, 15 mEq/L Na+) via an active K+ pump. Destroying it halts active potassium secretion into endolymph."
+      },
+      {
+        "id": 10,
+        "difficulty": "Hard",
+        "page": "Pages 185–186 (PDF pp. 7–8)",
+        "stem": "Selective pharmacological blockade of cholinergic receptors in the organ of Corti abolishes efferent modulation of the three lateral rows of sensory cells without affecting glutamate release at the single medial row. Which outcome is expected?",
+        "options": [
+          "Elimination of ninety percent of afferent impulses entering the cochlear nerve",
+          "Loss of outer hair cell length changes that tune hearing sensitivity",
+          "Complete failure of potassium influx during upward basilar membrane displacement",
+          "Collapse of the endocochlear potential generated by the lateral stria vascularis",
+          "Inability of sound waves to cross the helicotrema between perilymph chambers"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Outer hair cells (3 lateral rows, 20,000 cells) receive dense cholinergic efferent fibers that hyperpolarize them, changing their cell length to adjust hearing sensitivity. Inner hair cells (1 medial row, 3,500 cells) supply 90% of cochlear nerve afferents and remain functional."
+      },
+      {
+        "id": 11,
+        "difficulty": "Very Hard",
+        "page": "Pages 184, 186 & 190–191 (PDF pp. 6, 8 & 12–13)",
+        "stem": "An experimental lesion selectively stiffens Reissner's membrane near the helicotrema while sparing the basal cochlear turn and all hair cells. Which auditory deficit will result, and why?",
+        "options": [
+          "Abolition of basal cochlear microphonics due to absent traveling wave formation",
+          "High-pitch deafness, because short stretched basal fibers lose potassium gradients",
+          "Complete deafness across tones, because perilymph cannot enter scala tympani",
+          "Low-pitch deafness, because apical waves fail to vibrate local endolymph",
+          "Loss of loudness coding only, because high-threshold cells reside at the apex"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "According to Von Bekesy's traveling wave theory, low-frequency waves travel from the base to peak at the cochlear apex, where long, lax basilar fibers resonate with low pitch. Stiffening apical Reissner's membrane blocks local vibration transfer from scala vestibuli perilymph to scala media endolymph, impairing low-frequency hearing."
+      },
+      {
+        "id": 12,
+        "difficulty": "Hard",
+        "page": "Page 186 (PDF p. 8)",
+        "stem": "During acoustic stimulation, upward displacement of the basilar membrane pushes the organ of Corti toward the tectorial membrane. Which exact sequence of events converts this mechanical motion into auditory nerve firing?",
+        "options": [
+          "Stereocilia bend away from limbus, potassium enters, calcium releases transmitter",
+          "Stereocilia bend toward limbus, potassium exits, calcium inhibits nerve discharge",
+          "Stereocilia bend away from limbus, chloride enters, magnesium triggers depolarization",
+          "Stereocilia bend toward limbus, sodium enters, potassium triggers transmitter release",
+          "Stereocilia bend away from limbus, calcium enters, sodium triggers hyperpolarization"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "When the organ of Corti moves upward, stereocilia embedded in the tectorial membrane bend toward the kinocilium (away from the spiral limbus). This opens K+ channels so K+ flows in from endolymph, depolarizing the hair cell and opening Ca2+ channels to release synaptic transmitter."
+      },
+      {
+        "id": 13,
+        "difficulty": "Medium",
+        "page": "Page 187 (PDF p. 9)",
+        "stem": "A 38-year-old woman with chronic middle ear disease has complete destruction of her tympanic membrane and all three ossicles, yet retains weak residual hearing without a bone-anchored device. Through which structure are airborne sound waves directly entering her inner ear?",
+        "options": [
+          "Vestibular membrane separating scala vestibuli and media",
+          "Helicotrema connecting the two perilymphatic cochlear chambers",
+          "Pharyngotympanic tube opening into the lateral nasopharynx",
+          "Footplate of the stapes sealing the oval window",
+          "Secondary tympanic membrane covering the round window"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "When the tympanic membrane or bony ossicles are destroyed, sound can still reach the organ of Corti via the air route. Middle ear air vibrates the secondary tympanic membrane covering the round window, producing weak and inefficient hearing."
+      },
+      {
+        "id": 14,
+        "difficulty": "Hard",
+        "page": "Page 188 (PDF p. 10)",
+        "stem": "A toxin disrupts the tight junctions uniting cochlear hair cells and supporting phalangeal cells, allowing scala media fluid to flood the hair cell bases and the tunnel of Corti. Why does auditory nerve transmission immediately fail?",
+        "options": [
+          "Low-sodium perilymph hyperpolarizes the stria vascularis and halts active transport",
+          "High-potassium endolymph matches axonal cytoplasm and blocks impulse conduction",
+          "Intracellular hair cell voltage reverses from negative seventy to positive eighty",
+          "Tectorial membrane detaches from the reticular lamina and stops stereocilia bend",
+          "Acoustic vibrations can no longer pass from scala vestibuli to scala tympani"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Tight junctions normally keep endolymph away from hair cell bases and the tunnel of Corti, which contains perilymph. If endolymph floods the tunnel of Corti, auditory nerve fibers cannot transmit impulses because endolymph has the same high-potassium ionic composition as nerve axoplasm."
+      },
+      {
+        "id": 15,
+        "difficulty": "Very Hard",
+        "page": "Pages 186 & 188–189 (PDF pp. 8 & 10–11)",
+        "stem": "Acute cyanide infusion in a guinea pig leaves middle ear mechanics and basilar membrane oscillations completely normal, yet auditory nerve firing and cochlear microphonics vanish within minutes. Which intermediate failure directly links cyanide toxicity to loss of nerve firing?",
+        "options": [
+          "Voltage-gated sodium channels on spiral ganglion axons are blocked directly",
+          "Passive plasma diffusion halts, reversing the sodium-potassium ratio of perilymph",
+          "Tight junctions rupture, allowing sodium-rich perilymph to hyperpolarize stereocilia",
+          "Stria vascularis potassium pump failure collapses the endocochlear potential",
+          "Tectorial membrane stiffens, preventing upward motion from bending stereocilia"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "Maintaining the +80 mV endocochlear potential requires metabolic energy for the active K+ pump in the stria vascularis, which is inhibited by hypoxia and cyanide poisoning. Collapsing this potential eliminates the -150 mV gradient driving K+ into hair cells and abolishes cochlear microphonics."
+      },
+      {
+        "id": 16,
+        "difficulty": "Hard",
+        "page": "Page 189 (PDF p. 11)",
+        "stem": "Researchers apply a selective neurotoxin to the spiral ganglion that abolishes action potentials in the cochlear nerve while leaving hair cell metabolism intact. When a loud tone is played, electrical recordings from the cochlea will demonstrate which finding?",
+        "options": [
+          "Inversion of the positive eighty millivolt endocochlear potential during loud sounds",
+          "Normal auditory nerve compound action potentials triggered directly by potassium efflux",
+          "Receptor potentials rising immediately with zero latent period during louder tones",
+          "Complete disappearance of all electrical potentials generated by basilar membrane motion",
+          "Delayed cochlear microphonics appearing only after a prolonged synaptic latent period"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "Cochlear microphonics are receptor potentials originating in hair cells from endocochlear potential variations during basilar membrane motion. They have no latent period, grow larger with higher sound frequency and amplitude, and are unrelated to auditory nerve action potentials."
+      },
+      {
+        "id": 17,
+        "difficulty": "Medium",
+        "page": "Page 190 (PDF p. 12)",
+        "stem": "A 49-year-old factory worker exposed for years to intense, high-pitched machinery noise develops selective difficulty hearing high-frequency tones while low-frequency hearing remains intact. Postmortem examination would most likely reveal localized degeneration in which cochlear region?",
+        "options": [
+          "Short, stretched basilar fibers located near the cochlear base",
+          "Elastic tectorial membrane fibers attached to the spiral limbus",
+          "Supporting phalangeal cells lining the central tunnel of Corti",
+          "Bipolar cell bodies clustered within the apical spiral ganglion",
+          "Long, lax basilar fibers located near the cochlear apex"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "Under the place (resonance) theory, basilar membrane fibers at the cochlear base are short and stretched, so they resonate with high-pitched sounds. Chronic exposure to high-frequency noise damages this basal segment, producing high-pitch deafness."
+      },
+      {
+        "id": 18,
+        "difficulty": "Very Hard",
+        "page": "Pages 190–191 (PDF pp. 12–13)",
+        "stem": "Two pure tones of 2000 Hz and 90 dB intensity are delivered 50 milliseconds apart to a healthy listener. Which perceptual and physiological response will occur?",
+        "options": [
+          "Perception of two separate tones divided by a refractory gap",
+          "Selective activation of apical lax fibers without high-threshold firing",
+          "Dual cortical localization in the anterior temporal pole region",
+          "Reflexive middle ear damping splitting the burst into two echoes",
+          "Fusion into a single loud tone via wide basilar vibration"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "The human ear can distinguish two separate sounds only when the interval between them exceeds 1/10 second (100 ms), so tones 50 ms apart fuse into one sound. High intensity (90 dB) widens the vibrating area of the basilar membrane and recruits high-threshold hair cells to increase nerve firing rate."
+      },
+      {
+        "id": 19,
+        "difficulty": "Hard",
+        "page": "Page 191 (PDF p. 13)",
+        "stem": "A 31-year-old man with complete unilateral middle ear ossicular fixation on the right side has normal left ear hearing. When blindfolded in a quiet room, he repeatedly misjudges where snapping fingers originate. Which physiological mechanism explains this localization deficit?",
+        "options": [
+          "Failure of left cochlear signals to cross through the trapezoid body",
+          "Loss of interaural differences in sound intensity and arrival time",
+          "Destruction of the anterior primary auditory cortex on the left side",
+          "Inability to separate two sequential sounds spaced under one-tenth second",
+          "Absence of high-threshold hair cells along the left basilar membrane"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "The auditory system determines sound direction (locality) by comparing differences in sound intensity and time of arrival at the two ears. Unilateral conductive loss eliminates this binaural comparison, impairing sound localization."
+      },
+      {
+        "id": 20,
+        "difficulty": "Very Hard",
+        "page": "Pages 192–193 (PDF pp. 14–15)",
+        "stem": "A 61-year-old man has bilateral focal lesions restricted to the posterior portions of Brodmann areas 41 and 42, completely sparing the anterior portions and surrounding area 22. Which clinical profile best matches this anatomical damage?",
+        "options": [
+          "Normal pure-tone thresholds across frequencies with inability to understand speech",
+          "Loss of auditory arousal during sleep due to interrupted reticular collaterals",
+          "Bilateral low-pitch hearing loss with intact high-pitch and word deafness",
+          "Bilateral high-pitch loss with preserved low-pitch and speech comprehension",
+          "Complete unilateral right-sided deafness with preserved reflex head turning"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "In primary auditory areas 41 and 42, the cochlear base (high pitch) is represented posteriorly and the cochlear apex (low pitch) anteriorly. Bilateral posterior lesions impair high-frequency perception, while spared anterior cortex preserves low tones and intact area 22 preserves speech comprehension."
+      },
+      {
+        "id": 21,
+        "difficulty": "Hard",
+        "page": "Pages 192–193 (PDF pp. 14–15)",
+        "stem": "A 57-year-old man suffers a focal ischemic stroke destroying the right lateral lemniscus in the upper pons. Which pattern of auditory impairment will audiometric testing most likely demonstrate?",
+        "options": [
+          "Complete deafness in the right ear with completely normal left ear acuity",
+          "Selective inability to comprehend spoken language despite normal pure-tone thresholds",
+          "Partial reduction of hearing acuity in both ears rather than complete deafness",
+          "Total loss of low-frequency hearing with preserved high-frequency hearing bilaterally",
+          "Complete deafness in the left ear with completely normal right ear acuity"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "Second-order neurons from the cochlear nuclei project bilaterally—most crossing via the trapezoid body and some ascending ipsilaterally—so each cochlea is represented on both sides above the pons. Consequently, a unilateral lesion of the lateral lemniscus or auditory cortex reduces hearing acuity partially on both sides rather than causing total unilateral deafness."
+      },
+      {
+        "id": 22,
+        "difficulty": "Very Hard",
+        "page": "Page 192 (PDF p. 14)",
+        "stem": "A 53-year-old woman with bilateral sublenticular internal capsule infarcts fails to consciously perceive spoken speech or tones, yet she still wakes up to loud claps and reflexively turns her head toward sudden noises. Which preserved neural structures explain these remaining responses?",
+        "options": [
+          "Auditory association area twenty-two and efferent fibers to Broca's speech area",
+          "Spiral ganglion first-order neurons projecting directly to the superior temporal gyrus",
+          "Superior olivary nuclei projecting directly through the anterior limb of capsule",
+          "Medial geniculate neurons bypassing the cortex via the medial longitudinal fasciculus",
+          "Reticular activating collaterals and inferior colliculi below the thalamic radiations"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "Auditory radiations pass through the sublenticular internal capsule from the medial geniculate body to the temporal cortex for conscious perception. Below the thalamus, ascending lateral lemniscus collaterals to the reticular activating system still mediate arousal, and the midbrain inferior colliculi still drive reflex head turning toward sound."
+      },
+      {
+        "id": 23,
+        "difficulty": "Medium",
+        "page": "Page 193 (PDF p. 15)",
+        "stem": "A 64-year-old right-handed man recovers from a left temporal lobe stroke. Pure-tone hearing thresholds are normal in both ears and he turns promptly when spoken to, yet he cannot understand any spoken words or familiar sounds. Which cortical region was most likely damaged?",
+        "options": [
+          "Auditory association area surrounding the primary auditory cortex",
+          "Sublenticular internal capsule carrying ascending auditory radiations",
+          "Primary auditory area receiving bilateral medial geniculate input",
+          "Equilibrium center situated within the superior temporal gyrus",
+          "Inferior colliculus mediating reflex head turning toward sound"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "Auditory association area 22 surrounds primary areas 41 and 42, is more developed in the dominant hemisphere, and interprets the meaning of sounds and spoken speech. Damage here causes auditory aphasia (word deafness), where the patient hears sounds clearly but cannot understand them."
+      },
+      {
+        "id": 24,
+        "difficulty": "Hard",
+        "page": "Pages 187 & 194 (PDF pp. 9 & 16)",
+        "stem": "A 42-year-old woman reports progressive right-sided hearing loss. When a vibrating tuning fork is placed against her mastoid bone, she hears the tone clearly, but when held next to her right ear canal, the sound is barely audible. Where is her lesion located?",
+        "options": [
+          "Inside the stria vascularis maintaining the endocochlear potential",
+          "Between the external auditory canal and the oval window",
+          "Within the primary auditory cortex of the superior temporal gyrus",
+          "Within the spiral ganglion cells surrounding the cochlear modiolus",
+          "Along the ascending fibers of the contralateral lateral lemniscus"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Bone conduction bypasses the outer and middle ear by transmitting skull vibrations directly to inner ear fluid, so bone conduction exceeds air conduction in conductive deafness. Conductive deafness results from any block between the external ear and the oval window."
+      },
+      {
+        "id": 25,
+        "difficulty": "Very Hard",
+        "page": "Pages 187, 194 & 203 (PDF pp. 9, 16 & 25)",
+        "stem": "A 46-year-old woman experiences recurrent episodes of violent spinning sensations, vomiting, jerky horizontal eye movements, and ringing in her right ear accompanied by progressive hearing loss. Tuning-fork testing shows equally reduced air and bone conduction on the right. Which primary abnormality explains her presentation?",
+        "options": [
+          "Focal ossicular fixation preventing pressure amplification across the oval window",
+          "Ischemic infarction of the left primary auditory cortex in temporal lobe",
+          "Selective loss of antiseptic earwax causing bacterial inflammation of canal",
+          "Elevated endolymphatic pressure irritating sensory hair cells in the labyrinth",
+          "Chronic auditory tube obstruction creating negative air pressure in middle ear"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "Attacks of vertigo, nystagmus, and vomiting characterize Meniere's syndrome, which is caused by increased endolymph pressure in the semicircular canals. Irritation of inner ear hair cells or CN VIII simultaneously produces tinnitus and sensorineural deafness, where both air and bone conduction decline."
+      },
+      {
+        "id": 26,
+        "difficulty": "Hard",
+        "page": "Page 195 (PDF p. 17)",
+        "stem": "During conscious perception of body orientation, labyrinthine signals ascend to the equilibrium center in the superior temporal gyrus via two distinct routes. Which deep cerebellar nucleus relays signals in the cerebellar-thalamic limb of this ascending pathway?",
+        "options": [
+          "Dentate nucleus projecting to the ipsilateral inferior colliculus",
+          "Vestibular ganglion projecting directly to the medial geniculate body",
+          "Fastigial nucleus projecting to the contralateral thalamus",
+          "Superior olivary nucleus projecting via the lateral lemniscus",
+          "Red nucleus projecting through the descending reticulospinal tract"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "Vestibular fibers reach the cortical equilibrium center (in the superior temporal gyrus) via a vestibulo-reticulo-thalamo-cortical route and a vestibulo-cerebello-thalamo-cortical route. In the cerebellar route, signals pass through the fastigial nucleus to the contralateral thalamus and cerebral cortex."
+      },
+      {
+        "id": 27,
+        "difficulty": "Very Hard",
+        "page": "Pages 195–196 & 202–204 (PDF pp. 17–18 & 24–26)",
+        "stem": "A patient with a focal brainstem lesion destroying both medial longitudinal bundles is rotated in a chair and abruptly stopped. Which combination of post-rotatory findings will be observed?",
+        "options": [
+          "Complete loss of equilibrium perception in the contralateral superior temporal gyrus",
+          "Brisk horizontal nystagmus and vomiting, with absent conscious vertigo sensation",
+          "Loss of post-rotatory limb muscle tone with preserved labyrinthine righting reflexes",
+          "Absence of autonomic bradycardia with exaggerated slow-phase drift during spinning",
+          "Intact sensation of counter-rotation and nausea, with absent jerky eye movements"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "The medial longitudinal bundles connect cranial nerve nuclei III, IV, and VI to mediate both the slow and rapid components of nystagmus as well as head/eye righting reflexes. Because ascending thalamocortical vertigo pathways and reticular formation autonomic centers bypass the MLF, spinning sensations and nausea remain intact."
+      },
+      {
+        "id": 28,
+        "difficulty": "Medium",
+        "page": "Page 198 (PDF p. 20)",
+        "stem": "A standing passenger on a bus lurches forward reflexively the instant the vehicle accelerates straight ahead from a standstill. Which vestibular event directly triggers this compensatory forward postural lean?",
+        "options": [
+          "Backward shift of utricular otoliths creating a sensation of falling backward",
+          "Inhibition of the ventral vestibulospinal tract reducing limb extensor tone",
+          "Forward shift of utricular otoliths creating a sensation of falling forward",
+          "Downward sinking of saccular otoliths signaling vertical upward linear motion",
+          "Forward deflection of horizontal cupulae away from both utricular chambers"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "The utricles detect horizontal linear acceleration. When a vehicle accelerates forward, inertia shifts the heavy utricular otoliths backward, bending hair cell cilia and generating a sensation of falling backward that triggers a protective reflex lean forward."
+      },
+      {
+        "id": 29,
+        "difficulty": "Hard",
+        "page": "Page 197 (PDF p. 19)",
+        "stem": "In a classic neurophysiology experiment, a decerebrate animal with intact labyrinths is rotated from a prone position onto its back (supine). How do the otolith organs alter limb muscle tone following this change in head orientation?",
+        "options": [
+          "Ipsilateral limbs extend strongly while contralateral limbs flex completely",
+          "Limb muscle tone rises to a maximum with strong limb extension",
+          "Neck muscles relax completely while visual righting restores eye position",
+          "Limb tone disappears until angular deceleration stimulates the vertical canals",
+          "Limb muscle tone falls to a minimum with generalized limb flexion"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Labyrinthine statotonic reflexes initiated by the utricle and saccule adjust muscle tone according to gravity's pull on the head. Placing an animal in the supine position produces maximal muscle tone and limb extension, whereas the prone position produces minimal muscle tone and limb flexion."
+      },
+      {
+        "id": 30,
+        "difficulty": "Very Hard",
+        "page": "Pages 197–198 (PDF pp. 19–20)",
+        "stem": "Selective microsurgical ablation destroys both saccular maculae in a monkey while sparing the utricular maculae and all semicircular canals. Which behavioral and physiological pattern will the animal exhibit?",
+        "options": [
+          "Absent response to forward acceleration, with intact vertical drop postural reflexes",
+          "Complete loss of horizontal post-rotatory vertigo, with intact lateral head-tilt detection",
+          "Absent response to vertical drops and lateral tilt, with intact forward-tilt reflexes",
+          "Abolished statotonic limb extension when supine, with intact vertical jump responses",
+          "Loss of glutamate release during head turns, with intact elevator acceleration reflexes"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "The saccular maculae detect lateral (side-to-side) head tilt and vertical linear acceleration (such as jumping or riding a lift), whereas the utricular maculae detect forward/backward head tilt and horizontal linear acceleration. Destroying only the saccules abolishes vertical and lateral-tilt responses while sparing utricular and canal reflexes."
+      },
+      {
+        "id": 31,
+        "difficulty": "Very Hard",
+        "page": "Pages 199–201 (PDF pp. 21–23)",
+        "stem": "A healthy subject is rotated horizontally from left to right at constant speed and then abruptly stopped. At the instant rotation ceases, which sequence occurs inside the horizontal semicircular canals?",
+        "options": [
+          "Endolymph flows toward the canal side, depolarizing both cristae simultaneously",
+          "Endolymph inertia deflects cupulae leftward, bending right stereocilia toward kinocilia",
+          "Endolymph momentum deflects cupulae rightward, bending right stereocilia toward kinocilia",
+          "Endolymph momentum deflects cupulae rightward, bending left stereocilia toward kinocilia",
+          "Cupular elasticity immediately centers both cupulae, abolishing discharge in both nerves"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "In horizontal semicircular canals, kinocilia face the utricle, so cupular deflection toward the utricle excites the crista. When left-to-right rotation suddenly stops, endolymph momentum continues moving rightward, deflecting the left cupula toward its utricle (exciting the left crista) and the right cupula away from its utricle (inhibiting the right crista)."
+      },
+      {
+        "id": 32,
+        "difficulty": "Very Hard",
+        "page": "Pages 201 & 203–204 (PDF pp. 23 & 25–26)",
+        "stem": "A blindfolded volunteer is spun horizontally to the left in a revolving chair and then abruptly halted. Immediately after stopping, he is asked to point straight ahead at a remembered target. Which combination of sensations and motor responses will occur over the next 20 seconds?",
+        "options": [
+          "False sensation of spinning leftward while his pointing finger deviates leftward",
+          "Complete absence of spinning sensation while both arms flex symmetrically",
+          "False sensation of spinning leftward while his pointing finger deviates rightward",
+          "False sensation of spinning rightward while his pointing finger deviates rightward",
+          "False sensation of spinning rightward while his pointing finger deviates leftward"
+        ],
+        "correctIndex": 4,
+        "correctLetter": "E",
+        "explanation": "Stopping a leftward rotation causes endolymph momentum to deflect the cupulae leftward, creating a false sensation of counter-rotation (vertigo) to the right for about 20 seconds. In Barany's past-pointing test, the closed-eye finger deviates opposite to the vertigo—which is to the left, the direction of the original rotation."
+      },
+      {
+        "id": 33,
+        "difficulty": "Hard",
+        "page": "Page 202 (PDF p. 24)",
+        "stem": "A congenitally blind volunteer is spun to the right in a rotating chair while electro-oculography records eye movements. Which finding and neural mechanism accurately describe his ocular response at the onset of rotation?",
+        "options": [
+          "No eye movements occur because retinal image slip is absent in blind subjects",
+          "Eyes drift slowly leftward via vestibular nuclei and jerk rightward via reticular formation",
+          "Eyes drift slowly leftward via reticular formation and jerk rightward via vestibular nuclei",
+          "Post-rotatory eye movements appear immediately and persist throughout constant-speed spinning",
+          "Eyes drift slowly rightward via visual cortex and jerk leftward via superior colliculi"
+        ],
+        "correctIndex": 1,
+        "correctLetter": "B",
+        "explanation": "Rotatory nystagmus is a vestibulo-ocular reflex that does not require vision and occurs normally in blind subjects. At the start of rightward rotation, the slow eye component moves opposite to rotation (leftward) via vestibular nuclei and bilateral MLF, while the fast corrective jerk moves with rotation (rightward) from a brainstem reticular formation center."
+      },
+      {
+        "id": 34,
+        "difficulty": "Hard",
+        "page": "Pages 203–204 (PDF pp. 25–26)",
+        "stem": "A 29-year-old man experiences intense spinning sensations while lying completely motionless in bed after heavy alcohol consumption. What biophysical alteration inside his membranous labyrinth accounts for receptor activation despite a stationary head?",
+        "options": [
+          "Elevated endolymph hydrostatic pressure ruptures Reissner's membrane into scala vestibuli",
+          "Selective block of potassium channels hyperpolarizes all horizontal crista hair cells",
+          "Gravitational sinking of heavy saccular otoconia stimulates the posterior canal crista",
+          "Altered endolymph density deflects the cupulae without angular head movement",
+          "Galvanic current discharges directly across the vestibular ganglion bipolar axons"
+        ],
+        "correctIndex": 3,
+        "correctLetter": "D",
+        "explanation": "Alcohol toxicity causes vertigo by altering the density of the endolymph inside the semicircular canals. This change in specific gravity causes gravity to deflect the cupulae even when the head is held completely still."
+      },
+      {
+        "id": 35,
+        "difficulty": "Very Hard",
+        "page": "Pages 197, 202 & 204 (PDF pp. 19, 24 & 26)",
+        "stem": "A 35-year-old man who underwent bilateral vestibular nerve section walks steadily in a well-lit corridor when staring at a fixed wall marker, yet objects blur severely whenever he moves his head and he loses all spatial orientation underwater. Which pair of principles explains these two deficits?",
+        "options": [
+          "Loss of vestibulo-ocular fixation during head motion and absent underwater cues",
+          "Failure of rapid nystagmus phase and excessive proprioception during deep swimming",
+          "Paralysis of extraocular motor nuclei and overactive statotonic limb reflexes",
+          "Destruction of superior temporal equilibrium center and absent cochlear microphonics",
+          "Continuous endolymph convection currents and tonic hyperpolarization of utricular maculae"
+        ],
+        "correctIndex": 0,
+        "correctLetter": "A",
+        "explanation": "Vestibular nerve section abolishes the vestibulo-ocular reflex, causing loss of ocular fixation so vision is clear only when the head is stationary. During deep-water swimming, visual and proprioceptive cues are absent, leaving the vestibular apparatus as the sole receptor for equilibrium."
+      },
+      {
+        "id": 36,
+        "difficulty": "Medium",
+        "page": "Page 202 (PDF p. 24)",
+        "stem": "During vestibular testing, a clinician irrigates a patient's external auditory canal with water warmed to 44°C and observes rhythmic jerky eye movements. By what immediate physical mechanism does this thermal stimulus activate the vestibular receptors?",
+        "options": [
+          "Generating traveling waves along the basal basilar membrane",
+          "Contracting the stapedius muscle to pull on the oval window",
+          "Inducing endolymph convection currents that deflect the cupula",
+          "Directly depolarizing vestibular nerve endings via galvanic current",
+          "Increasing endolymph specific gravity to sink the otoconia"
+        ],
+        "correctIndex": 2,
+        "correctLetter": "C",
+        "explanation": "Caloric stimulation washes the external auditory meatus with water colder (20°C) or hotter (44°C) than body temperature. This temperature gradient sets up convection currents in the endolymph, deflecting the cupulae and stimulating the cristae."
+      }
+    ];
+
+    /**
+     * Difficulty Styling Registry (Matches Template Visual Style & Extends to Any Level)
+     */
+    const DIFFICULTY_STYLES = {
+      "Medium": {
+        badgeClass: "bg-sky-100 text-sky-900 border border-sky-200",
+        pillClass: "bg-sky-100 text-sky-900",
+        pctClass: "text-sky-700",
+        barClass: "bg-sky-500"
+      },
+      "Hard": {
+        badgeClass: "bg-amber-100 text-amber-900 border border-amber-200",
+        pillClass: "bg-amber-100 text-amber-900",
+        pctClass: "text-amber-700",
+        barClass: "bg-amber-500"
+      },
+      "Very Hard": {
+        badgeClass: "bg-purple-100 text-purple-900 border border-purple-200",
+        pillClass: "bg-purple-100 text-purple-900",
+        pctClass: "text-purple-700",
+        barClass: "bg-purple-600"
+      }
+    };
+
+    function getDifficultyStyle(diff) {
+      return DIFFICULTY_STYLES[diff] || {
+        badgeClass: "bg-teal-100 text-teal-900 border border-teal-200",
+        pillClass: "bg-teal-100 text-teal-900",
+        pctClass: "text-teal-700",
+        barClass: "bg-teal-600"
+      };
+    }
+
+    /**
+     * Application State (Merged with File 2's ear_exam_v1 Schema)
+     */
+    let state = {
+      currentIndex: 0,
+      selectedAnswers: Array(QUESTIONS.length).fill(null),
+      submitted: Array(QUESTIONS.length).fill(false),
+      score: 0,
+      completed: false,
+      isNavigatorOpen: false,
+      isFinalView: false
+    };
+
+    let savedResumePoint = null;
+
+    /**
+     * DOM Element References
+     */
+    const els = {
+      storageErrorBanner: document.getElementById("storageErrorBanner"),
+      storageErrorText: document.getElementById("storageErrorText"),
+      resumeBanner: document.getElementById("resumeBanner"),
+      resumeText: document.getElementById("resumeText"),
+      resumeBtn: document.getElementById("resumeBtn"),
+      dismissResumeBtn: document.getElementById("dismissResumeBtn"),
+
+      headerSubtitle: document.getElementById("headerSubtitle"),
+      headerStatsGroup: document.getElementById("headerStatsGroup"),
+      questionPositionPill: document.getElementById("questionPositionPill"),
+      submittedCountPill: document.getElementById("submittedCountPill"),
+      runningScorePill: document.getElementById("runningScorePill"),
+      headerProgressTrack: document.getElementById("headerProgressTrack"),
+      headerProgressFill: document.getElementById("headerProgressFill"),
+
+      examView: document.getElementById("examView"),
+      toggleNavigatorBtn: document.getElementById("toggleNavigatorBtn"),
+      toggleNavigatorLabel: document.getElementById("toggleNavigatorLabel"),
+      navigatorHeading: document.getElementById("navigatorHeading"),
+      viewResultsHeaderBtn: document.getElementById("viewResultsHeaderBtn"),
+      topResetBtn: document.getElementById("topResetBtn"),
+      navigatorDrawer: document.getElementById("navigatorDrawer"),
+      navigatorGrid: document.getElementById("navigatorGrid"),
+
+      cardNumberBadge: document.getElementById("cardNumberBadge"),
+      cardDifficultyBadge: document.getElementById("cardDifficultyBadge"),
+      cardTopicBadge: document.getElementById("cardTopicBadge"),
+      cardLockStatusBadge: document.getElementById("cardLockStatusBadge"),
+      questionStemText: document.getElementById("questionStemText"),
+      optionsList: document.getElementById("optionsList"),
+      selectionHintText: document.getElementById("selectionHintText"),
+
+      feedbackContainer: document.getElementById("feedbackContainer"),
+      feedbackBanner: document.getElementById("feedbackBanner"),
+      feedbackBannerIcon: document.getElementById("feedbackBannerIcon"),
+      feedbackBannerTitle: document.getElementById("feedbackBannerTitle"),
+      feedbackBannerSub: document.getElementById("feedbackBannerSub"),
+      feedbackPageBadge: document.getElementById("feedbackPageBadge"),
+      explanationCorrectAnswer: document.getElementById("explanationCorrectAnswer"),
+      explanationPagePill: document.getElementById("explanationPagePill"),
+      explanationBodyText: document.getElementById("explanationBodyText"),
+
+      prevQuestionBtn: document.getElementById("prevQuestionBtn"),
+      submitAnswerBtn: document.getElementById("submitAnswerBtn"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      finishScoreBtn: document.getElementById("finishScoreBtn"),
+
+      resultsView: document.getElementById("resultsView"),
+      finalScoreHeadline: document.getElementById("finalScoreHeadline"),
+      finalPercentageBadge: document.getElementById("finalPercentageBadge"),
+      finalPerformanceNote: document.getElementById("finalPerformanceNote"),
+      breakdownCardsGrid: document.getElementById("breakdownCardsGrid"),
+      responseSummaryCard: document.getElementById("responseSummaryCard"),
+      summaryCorrectVal: document.getElementById("summaryCorrectVal"),
+      summaryIncorrectVal: document.getElementById("summaryIncorrectVal"),
+      summaryUnsubmittedVal: document.getElementById("summaryUnsubmittedVal"),
+      topicBreakdownSection: document.getElementById("topicBreakdownSection"),
+      topicBreakdownGrid: document.getElementById("topicBreakdownGrid"),
+      wrongCountHeading: document.getElementById("wrongCountHeading"),
+      wrongReviewCards: document.getElementById("wrongReviewCards"),
+      backToQuestionsBtn: document.getElementById("backToQuestionsBtn"),
+      retakeExamBtn: document.getElementById("retakeExamBtn"),
+
+      customModal: document.getElementById("customModal"),
+      customModalTitle: document.getElementById("customModalTitle"),
+      customModalBody: document.getElementById("customModalBody"),
+      customModalActions: document.getElementById("customModalActions")
+    };
+
+    function showStorageError(msg) {
+      els.storageErrorText.textContent = msg;
+      els.storageErrorBanner.classList.remove("hidden");
+    }
+
+    function computeScore(selectedAnswers, submitted) {
+      let total = 0;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (submitted[i] && selectedAnswers[i] === QUESTIONS[i].correctIndex) {
+          total++;
+        }
+      }
+      return total;
+    }
+
+    /**
+     * Save Current State to localStorage with Verification & Error Handling
+     */
+    function saveStateToStorage() {
+      try {
+        state.score = computeScore(state.selectedAnswers, state.submitted);
+        const payload = JSON.stringify({
+          currentIndex: state.currentIndex,
+          selectedAnswers: state.selectedAnswers,
+          submitted: state.submitted,
+          score: state.score,
+          completed: state.completed
+        });
+        window.localStorage.setItem(STORAGE_KEY, payload);
+        const readBack = window.localStorage.getItem(STORAGE_KEY);
+        if (readBack !== payload) {
+          throw new Error("Verification read mismatch.");
+        }
+      } catch (err) {
+        showStorageError(
+          "Unable to save progress to localStorage (" +
+            (err && err.message ? err.message : "storage blocked") +
+            "). Progress will not persist if you close or refresh this page."
+        );
+      }
+    }
+
+    /**
+     * Clear Saved Progress from localStorage
+     */
+    function clearSavedProgress() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        showStorageError(
+          "Unable to clear saved progress from localStorage (" +
+            (err && err.message ? err.message : "storage blocked") +
+            ")."
+        );
+      }
+    }
+
+    /**
+     * Load Saved State from localStorage
+     */
+    function loadStateFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
+        if (!Array.isArray(parsed.selectedAnswers) || parsed.selectedAnswers.length !== QUESTIONS.length) return false;
+        if (!Array.isArray(parsed.submitted) || parsed.submitted.length !== QUESTIONS.length) return false;
+
+        const idx =
+          Number.isInteger(parsed.currentIndex) && parsed.currentIndex >= 0 && parsed.currentIndex < QUESTIONS.length
+            ? parsed.currentIndex
+            : 0;
+
+        const validSelected = parsed.selectedAnswers.map((v) =>
+          Number.isInteger(v) && v >= 0 && v < 5 ? v : null
+        );
+        const validSubmitted = parsed.submitted.map((v, i) =>
+          Boolean(v) && validSelected[i] !== null
+        );
+
+        state.currentIndex = idx;
+        state.selectedAnswers = validSelected;
+        state.submitted = validSubmitted;
+        state.score = computeScore(validSelected, validSubmitted);
+        state.completed = Boolean(parsed.completed);
+
+        const hasAnyProgress =
+          state.currentIndex > 0 ||
+          state.completed ||
+          state.selectedAnswers.some((v) => v !== null) ||
+          state.submitted.some(Boolean);
+
+        if (hasAnyProgress) {
+          savedResumePoint = {
+            index: state.currentIndex,
+            completed: state.completed,
+            score: state.score,
+            submittedCount: state.submitted.filter(Boolean).length
+          };
+          return true;
+        }
+        return false;
+      } catch (err) {
+        showStorageError(
+          "Unable to read saved progress from localStorage (" +
+            (err && err.message ? err.message : "storage blocked") +
+            ")."
+        );
+        return false;
+      }
+    }
+
+    /**
+     * Render Active Question View
+     */
+    function renderCurrentQuestion() {
+      const total = QUESTIONS.length;
+      const idx = state.currentIndex;
+      const q = QUESTIONS[idx];
+      const submittedTotal = state.submitted.filter(Boolean).length;
+      const allSubmitted = submittedTotal === total;
+      const selectedIdx = state.selectedAnswers[idx];
+      const hasSelection = typeof selectedIdx === "number";
+      const isLocked = Boolean(state.submitted[idx]);
+
+      state.score = computeScore(state.selectedAnswers, state.submitted);
+
+      // Header Progress Indicators
+      els.questionPositionPill.textContent = `Question ${idx + 1} of ${total}`;
+      els.submittedCountPill.textContent = `${submittedTotal} / ${total} Answered`;
+      els.runningScorePill.textContent = `Score: ${state.score} / ${submittedTotal}`;
+      els.headerProgressFill.style.width = `${((idx + 1) / total) * 100}%`;
+
+      if (allSubmitted || state.completed) {
+        els.viewResultsHeaderBtn.classList.remove("hidden");
+      } else {
+        els.viewResultsHeaderBtn.classList.add("hidden");
+      }
+
+      // Card Header Badges
+      els.cardNumberBadge.textContent = `Question ${q.id} of ${total}`;
+
+      const diffStyle = getDifficultyStyle(q.difficulty);
+      els.cardDifficultyBadge.textContent = q.difficulty;
+      els.cardDifficultyBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${diffStyle.badgeClass}`;
+
+      if (q.topic) {
+        els.cardTopicBadge.textContent = q.topic;
+        els.cardTopicBadge.classList.remove("hidden");
+      } else {
+        els.cardTopicBadge.classList.add("hidden");
+      }
+
+      if (isLocked) {
+        const isCorrect = selectedIdx === q.correctIndex;
+        els.cardLockStatusBadge.textContent = isCorrect ? "Locked • Correct" : "Locked • Incorrect";
+        els.cardLockStatusBadge.className = isCorrect
+          ? "text-xs font-bold text-emerald-700"
+          : "text-xs font-bold text-rose-700";
+      } else if (hasSelection) {
+        els.cardLockStatusBadge.textContent = `Option ${LETTERS[selectedIdx]} selected (Unlocked)`;
+        els.cardLockStatusBadge.className = "text-xs font-semibold text-blue-700";
+      } else {
+        els.cardLockStatusBadge.textContent = "Select an option below";
+        els.cardLockStatusBadge.className = "text-xs font-medium text-slate-500";
+      }
+
+      // Render Question Stem
+      els.questionStemText.textContent = q.stem;
+
+      // Render 5 Option Buttons (A–E)
+      els.optionsList.innerHTML = "";
+      q.options.forEach((optText, optIdx) => {
+        const letter = LETTERS[optIdx];
+        const isSelected = selectedIdx === optIdx;
+        const isCorrectOpt = q.correctIndex === optIdx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+        let cardClass = "option-btn w-full text-left p-4 rounded-xl border flex items-start justify-between gap-3 focus:outline-none ";
+        let badgeClass = "w-7 h-7 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ";
+        let statusTagHtml = "";
+
+        if (!isLocked) {
+          if (isSelected) {
+            cardClass += "border-2 border-indigo-600 bg-indigo-50/75 shadow-2xs focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-indigo-600 text-white";
+            statusTagHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 shrink-0">Selected</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-slate-100 text-slate-700 border border-slate-200";
+          }
+        } else {
+          btn.classList.add("cursor-default");
+          if (isCorrectOpt) {
+            cardClass += "border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950";
+            badgeClass += "bg-emerald-600 text-white";
+            statusTagHtml = isSelected
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Your Choice</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>`;
+          } else if (isSelected && !isCorrectOpt) {
+            cardClass += "border-2 border-rose-500 bg-rose-50/90 text-rose-950";
+            badgeClass += "bg-rose-600 text-white";
+            statusTagHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Choice</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white/75 text-slate-500";
+            badgeClass += "bg-slate-100 text-slate-500 border border-slate-200";
+          }
+        }
+
+        btn.className = cardClass;
+        btn.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <span class="${badgeClass}">${letter}</span>
+            <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(optText)}</span>
+          </div>
+          ${statusTagHtml}
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => {
+            state.selectedAnswers[idx] = optIdx;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+        }
+
+        els.optionsList.appendChild(btn);
+      });
+
+      // Pre-Submission Helper Hint vs Post-Submission Explanation Panel
+      if (!isLocked) {
+        els.feedbackContainer.classList.add("hidden");
+        if (hasSelection) {
+          els.selectionHintText.textContent = `Selected Option ${LETTERS[selectedIdx]} — change freely anytime before pressing "Submit Answer".`;
+          els.selectionHintText.className = "text-indigo-700 font-medium";
+        } else {
+          els.selectionHintText.textContent = "Choose an option (A–E), then press Submit Answer to lock and view the explanation.";
+          els.selectionHintText.className = "text-slate-500";
+        }
+      } else {
+        els.selectionHintText.textContent = "";
+        els.feedbackContainer.classList.remove("hidden");
+
+        const isCorrect = selectedIdx === q.correctIndex;
+        const correctLetter = q.correctLetter || LETTERS[q.correctIndex];
+        const correctOptText = q.options[q.correctIndex];
+
+        if (isCorrect) {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = "Correct";
+          els.feedbackBannerSub.textContent = `Option ${correctLetter} is correct.`;
+        } else {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-rose-300 bg-rose-50 text-rose-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = `Incorrect — Correct Answer: ${correctLetter}`;
+          els.feedbackBannerSub.textContent = `You chose Option ${LETTERS[selectedIdx]}. Review the explanation and source page below.`;
+        }
+
+        els.feedbackPageBadge.textContent = q.page;
+        els.explanationCorrectAnswer.textContent = `${correctLetter}) ${correctOptText}`;
+        els.explanationPagePill.textContent = `Source: ${q.page}`;
+        els.explanationBodyText.textContent = q.explanation;
+      }
+
+      // Bottom Footer Button Visibility & State
+      els.prevQuestionBtn.disabled = idx === 0;
+
+      if (!isLocked) {
+        els.submitAnswerBtn.classList.remove("hidden");
+        els.submitAnswerBtn.disabled = !hasSelection;
+        els.nextQuestionBtn.classList.add("hidden");
+        els.finishScoreBtn.classList.add("hidden");
+      } else {
+        els.submitAnswerBtn.classList.add("hidden");
+        const isLastQuestion = idx === total - 1;
+        if (isLastQuestion || allSubmitted) {
+          els.finishScoreBtn.classList.remove("hidden");
+          if (!isLastQuestion && allSubmitted) {
+            els.nextQuestionBtn.classList.remove("hidden");
+          } else {
+            els.nextQuestionBtn.classList.add("hidden");
+          }
+        } else {
+          els.finishScoreBtn.classList.add("hidden");
+          els.nextQuestionBtn.classList.remove("hidden");
+        }
+      }
+
+      renderNavigatorGrid();
+    }
+
+    /**
+     * Render Collapsible Navigator Grid
+     */
+    function renderNavigatorGrid() {
+      const total = QUESTIONS.length;
+      els.navigatorHeading.textContent = `Jump to Question (1–${total})`;
+      els.toggleNavigatorLabel.textContent = state.isNavigatorOpen
+        ? `Hide Grid (1–${total})`
+        : `Question Grid (1–${total})`;
+
+      els.navigatorGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const selectedIdx = state.selectedAnswers[idx];
+        const isSubmitted = Boolean(state.submitted[idx]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+        btn.setAttribute("aria-label", `Jump to Question ${q.id}`);
+
+        let classes = "h-9 rounded-lg text-xs font-bold border transition flex items-center justify-center focus:outline-none ";
+        if (isSubmitted) {
+          if (selectedIdx === q.correctIndex) {
+            classes += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 ";
+          } else {
+            classes += "bg-rose-600 text-white border-rose-600 hover:bg-rose-700 ";
+          }
+        } else if (typeof selectedIdx === "number") {
+          classes += "bg-blue-100 text-blue-900 border-blue-400 hover:bg-blue-200 ";
+        } else {
+          classes += "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 ";
+        }
+
+        if (isCurrent) {
+          classes += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+
+        btn.className = classes;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        });
+
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Lock & Submit Current Question
+     */
+    function submitCurrentQuestion() {
+      const idx = state.currentIndex;
+      if (state.submitted[idx]) return;
+      if (typeof state.selectedAnswers[idx] !== "number") return;
+
+      state.submitted[idx] = true;
+      state.score = computeScore(state.selectedAnswers, state.submitted);
+      if (state.submitted.every(Boolean)) {
+        state.completed = true;
+      }
+      saveStateToStorage();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Request Transition to Final Score Dashboard
+     */
+    function requestFinalDashboard() {
+      const unsubmittedIndices = [];
+      QUESTIONS.forEach((q, idx) => {
+        if (!state.submitted[idx]) {
+          unsubmittedIndices.push(idx);
+        }
+      });
+
+      if (unsubmittedIndices.length > 0) {
+        const firstMissingNum = QUESTIONS[unsubmittedIndices[0]].id;
+        showModal({
+          title: "Unsubmitted Questions Remaining",
+          body: `You have answered ${QUESTIONS.length - unsubmittedIndices.length} of ${QUESTIONS.length} questions (${unsubmittedIndices.length} unsubmitted). Unsubmitted questions are counted as incorrect on the final score dashboard.`,
+          actions: [
+            {
+              label: `Jump to Q${firstMissingNum}`,
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition",
+              onClick: () => {
+                state.currentIndex = unsubmittedIndices[0];
+                saveStateToStorage();
+                renderCurrentQuestion();
+              }
+            },
+            {
+              label: "Keep Reviewing",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Finish & View Score",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition",
+              onClick: () => {
+                state.completed = true;
+                saveStateToStorage();
+                showFinalDashboard();
+              }
+            }
+          ]
+        });
+      } else {
+        state.completed = true;
+        saveStateToStorage();
+        showFinalDashboard();
+      }
+    }
+
+    /**
+     * Compute Metrics & Display Final Score Dashboard
+     */
+    function showFinalDashboard() {
+      state.isFinalView = true;
+
+      // Update Header
+      els.headerSubtitle.textContent = "Final Score Report • Difficulty Breakdown & Missed Questions Review";
+      els.headerStatsGroup.classList.add("hidden");
+      els.headerProgressTrack.classList.add("hidden");
+
+      // Switch Views
+      els.examView.classList.add("hidden");
+      els.resultsView.classList.remove("hidden");
+
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+      let totalUnsubmitted = 0;
+
+      const difficultyOrder = [];
+      const difficultyStats = {};
+      const topicStats = {};
+      const missedQuestions = [];
+
+      QUESTIONS.forEach((q, idx) => {
+        const isSub = Boolean(state.submitted[idx]);
+        const sel = state.selectedAnswers[idx];
+        const isCorrect = isSub && sel === q.correctIndex;
+
+        if (!difficultyStats[q.difficulty]) {
+          difficultyOrder.push(q.difficulty);
+          difficultyStats[q.difficulty] = { correct: 0, total: 0 };
+        }
+        difficultyStats[q.difficulty].total++;
+        if (isCorrect) difficultyStats[q.difficulty].correct++;
+
+        if (q.topic) {
+          if (!topicStats[q.topic]) {
+            topicStats[q.topic] = { correct: 0, total: 0 };
+          }
+          topicStats[q.topic].total++;
+          if (isCorrect) topicStats[q.topic].correct++;
+        }
+
+        if (!isSub) {
+          totalUnsubmitted++;
+          missedQuestions.push({ q, idx });
+        } else if (isCorrect) {
+          totalCorrect++;
+        } else {
+          totalIncorrect++;
+          missedQuestions.push({ q, idx });
+        }
+      });
+
+      const total = QUESTIONS.length;
+      const overallPct = Math.round((totalCorrect / total) * 100);
+
+      els.finalScoreHeadline.textContent = `${totalCorrect} / ${total}`;
+      els.finalPercentageBadge.textContent = `${overallPct}%`;
+
+      if (overallPct >= 85) {
+        els.finalPerformanceNote.textContent = "Exceptional mastery of Hearing & Vestibular Apparatus physiology across all difficulty levels.";
+      } else if (overallPct >= 70) {
+        els.finalPerformanceNote.textContent = "Solid command of Hearing & Vestibular Apparatus physiology. Review the missed questions below to close remaining gaps.";
+      } else {
+        els.finalPerformanceNote.textContent = "Review each missed question and its source page reference below before retaking the exam.";
+      }
+
+      // Dynamically Render Difficulty Tier Cards Before Response Summary Card
+      const existingDiffCards = els.breakdownCardsGrid.querySelectorAll("[data-diff-card]");
+      existingDiffCards.forEach((node) => node.remove());
+
+      const totalCardsCount = difficultyOrder.length + 1;
+      els.breakdownCardsGrid.className =
+        totalCardsCount === 4
+          ? "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200"
+          : "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200";
+
+      difficultyOrder.forEach((diffLabel) => {
+        const dStat = difficultyStats[diffLabel];
+        const dPct = dStat.total > 0 ? Math.round((dStat.correct / dStat.total) * 100) : 0;
+        const dStyle = getDifficultyStyle(diffLabel);
+
+        const card = document.createElement("div");
+        card.setAttribute("data-diff-card", diffLabel);
+        card.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(diffLabel)}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold ${dStyle.pillClass}">${dStat.total} Total</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <p class="text-xl font-extrabold text-slate-900">${dStat.correct} / ${dStat.total}</p>
+            <span class="text-xs font-bold ${dStyle.pctClass}">${dPct}%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+            <div class="${dStyle.barClass} h-2 rounded-full transition-all duration-500" style="width: ${dPct}%"></div>
+          </div>
+        `;
+        els.breakdownCardsGrid.insertBefore(card, els.responseSummaryCard);
+      });
+
+      els.summaryCorrectVal.textContent = totalCorrect;
+      els.summaryIncorrectVal.textContent = totalIncorrect;
+      els.summaryUnsubmittedVal.textContent = totalUnsubmitted;
+      els.wrongCountHeading.textContent = missedQuestions.length;
+
+      // Render Topic Breakdown Cards if Present
+      const topicEntries = Object.entries(topicStats);
+      if (topicEntries.length > 0) {
+        els.topicBreakdownSection.classList.remove("hidden");
+        els.topicBreakdownGrid.innerHTML = "";
+        topicEntries.forEach(([topicName, stats]) => {
+          const pct = Math.round((stats.correct / stats.total) * 100);
+          const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-teal-500" : "bg-rose-500";
+          const card = document.createElement("div");
+          card.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(topicName)}</span>
+              <span class="text-xs font-extrabold text-slate-900 shrink-0">${stats.correct}/${stats.total} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          `;
+          els.topicBreakdownGrid.appendChild(card);
+        });
+      } else {
+        els.topicBreakdownSection.classList.add("hidden");
+      }
+
+      // Render "Questions You Got Wrong" List
+      renderWrongQuestionsList(missedQuestions);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Render Dedicated "Questions You Got Wrong" Review List
+     */
+    function renderWrongQuestionsList(missedQuestions) {
+      const total = QUESTIONS.length;
+      els.wrongReviewCards.innerHTML = "";
+
+      if (missedQuestions.length === 0) {
+        els.wrongReviewCards.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h4 class="text-xl font-extrabold text-emerald-950">Perfect Score — ${total} / ${total} (100%)!</h4>
+            <p class="text-sm text-emerald-800 max-w-lg mx-auto">
+              You answered every single question correctly. Click "Return to Questions" above anytime to review all ${total} items.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      missedQuestions.forEach(({ q, idx }) => {
+        const isSub = Boolean(state.submitted[idx]);
+        const selIdx = state.selectedAnswers[idx];
+        const correctLetter = q.correctLetter || LETTERS[q.correctIndex];
+        const diffStyle = getDifficultyStyle(q.difficulty);
+
+        const statusPillHtml = isSub
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">✕ Incorrect</span>`
+          : `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Unsubmitted</span>`;
+
+        const diffPillHtml = `<span class="px-2.5 py-1 rounded-md text-xs font-bold ${diffStyle.pillClass}">${escapeHtml(q.difficulty)}</span>`;
+        const topicPillHtml = q.topic
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(q.topic)}</span>`
+          : "";
+
+        const userWrongRowHtml = isSub && typeof selIdx === "number"
+          ? `
+            <div class="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/90 text-rose-950 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white">${LETTERS[selIdx]}</span>
+                <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[selIdx])}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Answer</span>
+            </div>
+          `
+          : `
+            <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 text-xs sm:text-sm font-semibold">
+              No answer was submitted for this question.
+            </div>
+          `;
+
+        const correctRowHtml = `
+          <div class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white">${correctLetter}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[q.correctIndex])}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>
+          </div>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden";
+        card.innerHTML = `
+          <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Question ${q.id}</span>
+              ${diffPillHtml}
+              ${topicPillHtml}
+            </div>
+            <div>
+              ${statusPillHtml}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <p class="text-base text-slate-900 font-medium leading-relaxed mb-5">${escapeHtml(q.stem)}</p>
+
+            <div class="space-y-2.5 mb-5">
+              ${userWrongRowHtml}
+              ${correctRowHtml}
+            </div>
+
+            <!-- Explanation & Page Reference -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-sm">
+              <p class="text-slate-700 leading-relaxed flex-1">
+                <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(q.explanation)}
+              </p>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shrink-0 self-start">
+                ${escapeHtml(q.page)}
+              </span>
+            </div>
+          </div>
+        `;
+
+        els.wrongReviewCards.appendChild(card);
+      });
+    }
+
+    /**
+     * Return from Results Dashboard to Single-Question Review
+     */
+    function returnToQuestionView() {
+      state.isFinalView = false;
+      els.headerSubtitle.textContent = EXAM_SUBTITLE_DEFAULT;
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Reset Exam State & Clear localStorage
+     */
+    function resetExamCompletely() {
+      clearSavedProgress();
+      state.currentIndex = 0;
+      state.selectedAnswers = Array(QUESTIONS.length).fill(null);
+      state.submitted = Array(QUESTIONS.length).fill(false);
+      state.score = 0;
+      state.completed = false;
+      state.isFinalView = false;
+      savedResumePoint = null;
+
+      els.resumeBanner.classList.add("hidden");
+      els.headerSubtitle.textContent = EXAM_SUBTITLE_DEFAULT;
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Custom Modal Dialog (No browser alert/confirm)
+     */
+    function showModal({ title, body, actions }) {
+      els.customModalTitle.textContent = title;
+      els.customModalBody.textContent = body;
+      els.customModalActions.innerHTML = "";
+
+      actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = act.label;
+        btn.className = act.className;
+        btn.addEventListener("click", () => {
+          hideModal();
+          if (act.onClick) act.onClick();
+        });
+        els.customModalActions.appendChild(btn);
+      });
+
+      els.customModal.classList.remove("hidden");
+    }
+
+    function hideModal() {
+      els.customModal.classList.add("hidden");
+    }
+
+    /**
+     * Escape HTML Entities Safely
+     */
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Event Listeners
+     */
+    els.toggleNavigatorBtn.addEventListener("click", () => {
+      state.isNavigatorOpen = !state.isNavigatorOpen;
+      els.toggleNavigatorBtn.setAttribute("aria-expanded", String(state.isNavigatorOpen));
+      if (state.isNavigatorOpen) {
+        els.navigatorDrawer.classList.remove("hidden");
+      } else {
+        els.navigatorDrawer.classList.add("hidden");
+      }
+      renderNavigatorGrid();
+    });
+
+    els.prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.submitAnswerBtn.addEventListener("click", submitCurrentQuestion);
+
+    els.nextQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.finishScoreBtn.addEventListener("click", requestFinalDashboard);
+    els.viewResultsHeaderBtn.addEventListener("click", showFinalDashboard);
+    els.backToQuestionsBtn.addEventListener("click", returnToQuestionView);
+
+    els.topResetBtn.addEventListener("click", () => {
+      showModal({
+        title: "Restart Exam Progress?",
+        body: "This will clear all selected answers, locked results, and saved progress from your browser and restart from Question 1.",
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Yes, Delete & Restart",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.retakeExamBtn.addEventListener("click", () => {
+      showModal({
+        title: "Retake Exam from Question 1?",
+        body: `Your previous score and saved answers will be cleared so you can take the full ${QUESTIONS.length}-question exam fresh.`,
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Retake Exam",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.resumeBtn.addEventListener("click", () => {
+      if (savedResumePoint) {
+        state.currentIndex = savedResumePoint.index;
+        if (savedResumePoint.completed) {
+          showFinalDashboard();
+        } else {
+          renderCurrentQuestion();
+        }
+        els.examView.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      els.resumeBanner.classList.add("hidden");
+    });
+
+    els.dismissResumeBtn.addEventListener("click", () => {
+      els.resumeBanner.classList.add("hidden");
+    });
+
+    els.customModal.addEventListener("click", (e) => {
+      if (e.target === els.customModal) hideModal();
+    });
+
+    /**
+     * Keyboard Shortcuts:
+     * - A–E or 1–5: Select option (when unsubmitted)
+     * - Enter: Submit Answer (when unsubmitted & selected) or advance / finish (when submitted)
+     * - ArrowLeft / ArrowRight: Move between questions
+     */
+    document.addEventListener("keydown", (e) => {
+      if (!els.customModal.classList.contains("hidden")) {
+        if (e.key === "Escape") hideModal();
+        return;
+      }
+      if (state.isFinalView) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const idx = state.currentIndex;
+      const isLocked = Boolean(state.submitted[idx]);
+      const key = e.key.toUpperCase();
+
+      if (!isLocked) {
+        if (LETTERS.includes(key)) {
+          e.preventDefault();
+          state.selectedAnswers[idx] = LETTERS.indexOf(key);
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+        if (["1", "2", "3", "4", "5"].includes(e.key)) {
+          e.preventDefault();
+          state.selectedAnswers[idx] = Number(e.key) - 1;
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+      }
+
+      if (e.key === "Enter") {
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+        e.preventDefault();
+        if (!isLocked && typeof state.selectedAnswers[idx] === "number") {
+          submitCurrentQuestion();
+        } else if (isLocked) {
+          const allSubmitted = state.submitted.every(Boolean);
+          if (idx === QUESTIONS.length - 1 || allSubmitted) {
+            requestFinalDashboard();
+          } else {
+            state.currentIndex++;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          }
+        }
+      } else if (e.key === "ArrowRight" && idx < QUESTIONS.length - 1) {
+        e.preventDefault();
+        state.currentIndex++;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        e.preventDefault();
+        state.currentIndex--;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    // Initialize Application & Check Saved Progress
+    const hasSaved = loadStateFromStorage();
+    if (hasSaved && savedResumePoint) {
+      els.resumeBanner.classList.remove("hidden");
+      if (savedResumePoint.completed) {
+        els.resumeText.textContent = `Saved exam found: Completed (${savedResumePoint.score} / ${QUESTIONS.length}).`;
+        showFinalDashboard();
+      } else {
+        els.resumeText.textContent = `Saved progress found: stopped at Question ${savedResumePoint.index + 1} of ${QUESTIONS.length} (Score: ${savedResumePoint.score} / ${savedResumePoint.submittedCount}).`;
+        renderCurrentQuestion();
+      }
+    } else {
+      renderCurrentQuestion();
+    }
+  </script>
+</body>
+</html>
